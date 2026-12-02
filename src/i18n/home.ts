@@ -80,7 +80,7 @@ const home: Record<Locale, Record<string, string>> = {
     'lab.aiTitle': 'AI 边缘算力',
     'lab.aiDesc': '车上装了边缘服务器，没网也能跑 AI 模型。照片和传感器数据就地处理，不用等云端。',
     'lab.fabTitle': '数字加工中心',
-    'lab.fabDesc': '3D 打印机、激光切割机、CNC，从想法到能摸到的东西，几小时而不是几周。',
+    'lab.fabDesc': '3D 打印机、桌面 CNC 雕刻机、CNC，从想法到能摸到的东西，几小时而不是几周。',
     'lab.spaceTitle': '开放实验空间',
     'lab.spaceDesc':
       '车里有工作台，能坐下几个人。开到哪就请当地人上车看看、试试、聊聊，他们比我们更懂什么技术有用。',
@@ -189,7 +189,7 @@ const home: Record<Locale, Record<string, string>> = {
       'The van carries edge servers that run AI models without an internet connection. Photos and sensor data are processed on the spot.',
     'lab.fabTitle': 'Digital Fabrication Center',
     'lab.fabDesc':
-      '3D printers, a laser cutter, a CNC machine. From an idea to something you can hold in hours, not weeks.',
+      '3D printers, a desktop CNC engraver, a CNC machine. From an idea to something you can hold in hours, not weeks.',
     'lab.spaceTitle': 'Open Lab Space',
     'lab.spaceDesc':
       'A workbench that seats a few people. We pull into a village, invite people aboard to look, try, and talk. They know better what technology is actually useful.',
