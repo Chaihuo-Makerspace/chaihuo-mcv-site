@@ -1,6 +1,26 @@
 {
   "videos": [
     {
+      "bvid": "BV1vZknzGEHR",
+      "url": "https://www.bilibili.com/video/BV1vZknzGEHR",
+      "cover": "/live/videos/BV1vZknzGEHR.webp",
+      "date": "2026-12-04",
+      "eyebrow": "江苏、浙江",
+      "eyebrow_en": "江苏, 浙江",
+      "eyebrows": [
+        "江苏",
+        "浙江"
+      ],
+      "eyebrows_en": [
+        "江苏",
+        "浙江"
+      ],
+      "title": "关于共识",
+      "title_en": "About Consensus",
+      "description": "从复古计算、数字艺术到具身智能，从创客空间到黑客松，不同的创造者因热爱相聚，让科技与想象力不断碰撞。",
+      "description_en": "From retro computing and digital art to embodied intelligence, from makerspaces to hackathons, diverse creators gather out of shared passion, fostering constant collisions between technology and imagination."
+    },
+    {
       "bvid": "BV1J74t6UE2f",
       "url": "https://www.bilibili.com/video/BV1J74t6UE2f",
       "cover": "/live/videos/BV1J74t6UE2f.webp",
