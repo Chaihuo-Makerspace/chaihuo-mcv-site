@@ -468,6 +468,42 @@ export default function AboutContent({
         </div>
       </section>
 
+      {/* Highlights — 三种实践方式 */}
+      {projectIntro?.highlights && projectIntro.highlights.length > 0 && (
+        <section className="bg-surface border-t border-neutral-200/80 py-14">
+          <div className="page-rail">
+            <p
+              className={`text-xs font-semibold text-neutral-500 mb-6 ${
+                locale === 'zh' ? 'tracking-[0.12em]' : 'tracking-[0.22em] uppercase'
+              }`}
+            >
+              {t['pillars.label']}
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {projectIntro.highlights.map((h, index) => (
+                <a
+                  key={h.anchor}
+                  href={h.anchor}
+                  className="group flex flex-col border-t border-neutral-300 pt-5 hover:border-brand-dark transition-colors duration-200 cursor-pointer"
+                >
+                  <div className="flex items-baseline justify-between gap-3 mb-2">
+                    <span className="font-mono text-xs text-neutral-500">0{index + 1}</span>
+                    <ArrowRight
+                      className="w-4 h-4 text-neutral-400 group-hover:text-neutral-900 group-hover:translate-x-0.5 transition-[color,transform] duration-200 shrink-0"
+                      aria-hidden="true"
+                    />
+                  </div>
+                  <h2 className="text-lg font-bold text-neutral-900 group-hover:text-brand-dark transition-colors duration-200 mb-1.5">
+                    {h.label}
+                  </h2>
+                  {h.note && <p className="text-sm text-neutral-600 leading-relaxed">{h.note}</p>}
+                </a>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
       {/* Partners */}
       <section className="bg-neutral-50 py-20">
         <div className="page-rail">

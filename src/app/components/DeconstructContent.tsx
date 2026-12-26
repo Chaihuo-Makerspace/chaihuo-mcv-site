@@ -1,11 +1,13 @@
 import {
   ArrowRight,
+  BatteryCharging,
   Bot,
   BrainCircuit,
   Camera,
   ChevronRight,
   CircuitBoard,
   Cpu,
+  Factory,
   GraduationCap,
   HeartHandshake,
   type LucideIcon,
@@ -65,6 +67,11 @@ interface SolutionRef {
   title: string;
 }
 
+interface ProofStopRef {
+  id: string;
+  label: string;
+}
+
 interface TechModule {
   id: string;
   icon: string;
@@ -74,6 +81,26 @@ interface TechModule {
   description: string;
   devices: string[];
   solution?: SolutionRef | null;
+  proofStop?: ProofStopRef | null;
+}
+
+interface EquipmentItem {
+  name: string;
+  spec: string;
+}
+
+interface EquipmentCategory {
+  id: string;
+  icon: string;
+  title: string;
+  items: EquipmentItem[];
+}
+
+interface CompanionInfo {
+  id: string;
+  name: string;
+  bio: string;
+  image: string;
 }
 
 interface CocreationItem {
@@ -106,6 +133,8 @@ interface NoteEntry {
 
 interface Props {
   techModules: TechModule[];
+  equipment: EquipmentCategory[];
+  companion: CompanionInfo;
   courses: Course[];
   directions: CocreationItem[];
   programs: CocreationItem[];
@@ -117,9 +146,11 @@ interface Props {
 // ─── Icon map ───
 
 const ICON_MAP: Record<string, LucideIcon> = {
+  BatteryCharging,
   Cpu,
   Bot,
   Camera,
+  Factory,
   Mic,
   RadioTower,
   Thermometer,
@@ -194,6 +225,8 @@ function SectionHeading({
 
 export default function DeconstructContent({
   techModules,
+  equipment,
+  companion,
   courses,
   directions,
   programs,
@@ -311,8 +344,17 @@ export default function DeconstructContent({
             >
               {techModules.map((mod) => {
                 const IconComponent = ICON_MAP[mod.icon] ?? Cpu;
-                const body = (
-                  <>
+                const proofLabel = mod.proofStop
+                  ? t['tech.proofStop'].replace('{city}', mod.proofStop.label)
+                  : '';
+                return (
+                  <motion.article
+                    key={mod.id}
+                    className="bg-surface-card rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col"
+                    variants={fadeUp}
+                    transition={springTransition}
+                    whileHover={{ y: -4 }}
+                  >
                     {mod.solution && (
                       <div className="h-28 overflow-hidden -mx-5 -mt-5 mb-4 rounded-t-xl">
                         <img
@@ -325,7 +367,7 @@ export default function DeconstructContent({
                     )}
                     <div className="flex items-center gap-2.5 mb-2">
                       <div className="w-8 h-8 bg-brand/10 rounded-lg flex items-center justify-center shrink-0">
-                        <IconComponent className="w-4 h-4 text-brand" />
+                        <IconComponent className="w-4 h-4 text-brand" aria-hidden="true" />
                       </div>
                       <p className="text-[11px] tracking-wide text-neutral-500 uppercase">
                         {mod.category}
@@ -336,42 +378,123 @@ export default function DeconstructContent({
                     <p className="text-sm text-neutral-700 leading-relaxed flex-1">
                       {mod.description}
                     </p>
-                    {mod.solution && (
-                      <div className="mt-3 flex items-center gap-1 text-sm text-neutral-500 group-hover:text-neutral-900 transition-colors duration-200">
-                        {t['tech.viewSolution']}
-                        <ChevronRight className="w-4 h-4" />
+                    {mod.devices.length > 0 && (
+                      <div className="my-4 flex flex-wrap gap-1.5">
+                        {mod.devices.map((device) => (
+                          <span
+                            key={device}
+                            className="font-mono bg-neutral-100 text-neutral-700 border border-neutral-200 px-2 py-0.5 rounded text-[11px]"
+                          >
+                            {device}
+                          </span>
+                        ))}
                       </div>
                     )}
-                  </>
-                );
-                const cardClass =
-                  'bg-surface-card rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col';
-                return mod.solution ? (
-                  <motion.a
-                    key={mod.id}
-                    href={mod.solution.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`${cardClass} cursor-pointer group`}
-                    variants={fadeUp}
-                    transition={springTransition}
-                    whileHover={{ y: -4 }}
-                  >
-                    {body}
-                  </motion.a>
-                ) : (
-                  <motion.div
-                    key={mod.id}
-                    className={cardClass}
-                    variants={fadeUp}
-                    transition={springTransition}
-                    whileHover={{ y: -4 }}
-                  >
-                    {body}
-                  </motion.div>
+                    {(mod.solution || mod.proofStop) && (
+                      <div className="mt-auto pt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-neutral-200/70">
+                        {mod.solution && (
+                          <a
+                            href={mod.solution.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`${t['tech.viewSolution']}: ${mod.title}`}
+                            className="inline-flex items-center gap-1 text-sm font-medium text-neutral-700 hover:text-neutral-900 transition-colors duration-200 cursor-pointer"
+                          >
+                            {t['tech.viewSolution']}
+                            <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                          </a>
+                        )}
+                        {mod.proofStop && (
+                          <a
+                            href={`${localePath('/route', locale)}?city=${mod.proofStop.id}`}
+                            aria-label={`${proofLabel} — ${mod.title}`}
+                            className="inline-flex items-center gap-1 text-sm text-neutral-500 hover:text-neutral-900 transition-colors duration-200 cursor-pointer"
+                          >
+                            <MapPin
+                              className="w-3.5 h-3.5 text-brand-dark shrink-0"
+                              aria-hidden="true"
+                            />
+                            {proofLabel}
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </motion.article>
                 );
               })}
             </motion.div>
+
+            {/* 整车装备清单（扁平编辑排版，无嵌套卡片） */}
+            {equipment.length > 0 && (
+              <div className="mt-20 pt-16 border-t border-neutral-200/80">
+                <SectionHeading
+                  eyebrow={t['equipment.eyebrow']}
+                  title={t['equipment.title']}
+                  subtitle={t['equipment.subtitle']}
+                  locale={locale}
+                />
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+                  {equipment.map((category) => {
+                    const CategoryIcon = ICON_MAP[category.icon] ?? Cpu;
+                    return (
+                      <div key={category.id}>
+                        <div className="flex items-center gap-2.5 pb-3 border-b border-neutral-300">
+                          <CategoryIcon
+                            className="w-4 h-4 text-brand-dark shrink-0"
+                            aria-hidden="true"
+                          />
+                          <h3 className="text-base font-semibold text-neutral-900">
+                            {category.title}
+                          </h3>
+                        </div>
+                        <ul className="divide-y divide-neutral-200/80">
+                          {category.items.map((item) => (
+                            <li
+                              key={item.name}
+                              className="py-3 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-3"
+                            >
+                              <span className="text-sm font-medium text-neutral-900 shrink-0">
+                                {item.name}
+                              </span>
+                              <span className="font-mono text-xs text-neutral-600 sm:text-right">
+                                {item.spec}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {/* 具身智能伙伴条（companion.json） */}
+            {companion && (
+              <div className="mt-14 pt-10 border-t border-neutral-200/80 flex flex-col sm:flex-row items-start sm:items-center gap-6">
+                <img
+                  src={companion.image}
+                  alt={companion.name}
+                  loading="lazy"
+                  width={96}
+                  height={96}
+                  className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-2xl bg-surface-card border border-neutral-200 p-2 object-contain"
+                />
+                <div className="max-w-2xl">
+                  <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
+                    <h3 className="text-lg font-bold text-neutral-900">{companion.name}</h3>
+                    <span
+                      className={`text-[11px] font-semibold text-brand-dark bg-brand-light border border-brand/30 px-2.5 py-0.5 rounded-full ${
+                        locale === 'zh' ? 'tracking-[0.08em]' : 'tracking-[0.14em] uppercase'
+                      }`}
+                    >
+                      {t['companion.eyebrow']}
+                    </span>
+                  </div>
+                  <p className="text-sm text-neutral-700 leading-relaxed">{companion.bio}</p>
+                </div>
+              </div>
+            )}
           </div>
         </section>
 

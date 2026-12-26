@@ -3,15 +3,27 @@
 // 因为 latest.json / featured.json 每次请求都要重新读。
 import FeaturedCarousel from '@/app/components/FeaturedCarousel';
 import LiveContent from '@/app/components/LiveContent';
+import LiveVideos, { type LiveVideo } from '@/app/components/LiveVideos';
+import videosData from '@/data/live-videos.json';
+import homeDict from '@/i18n/home';
 import type { Locale } from '@/i18n/index';
+import { localize } from '@/i18n/index';
 import liveDict from '@/i18n/live';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { listActiveFeatured, readLiveMeta } from '@/lib/live';
+import { localizeVideoCategories } from '@/lib/video-categories.mjs';
 
 const locale = (Astro.currentLocale ?? 'zh') as Locale;
 const t = liveDict[locale];
+const videoT = homeDict[locale];
 const meta = readLiveMeta();
 const featured = listActiveFeatured();
+const videos = videosData.videos.map((video) =>
+  localizeVideoCategories(
+    localize(video, ['eyebrow', 'eyebrows', 'title', 'description'], locale),
+    locale,
+  ),
+) as LiveVideo[];
 ---
 
 <BaseLayout title={t['title']} description={t['description']}>
@@ -24,5 +36,10 @@ const featured = listActiveFeatured();
   />
   {featured.length > 0 && (
     <FeaturedCarousel client:visible locale={locale} t={t} entries={featured} />
+  )}
+  {videos.length > 0 && (
+    <div class="border-t border-neutral-200/80">
+      <LiveVideos client:visible locale={locale} t={videoT} videos={videos} />
+    </div>
   )}
 </BaseLayout>

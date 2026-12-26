@@ -14,14 +14,23 @@ const journals: Record<Locale, Record<string, string>> = {
     'hero.download': '下载完整日记',
     'hero.downloadHint': `${volumes} 卷 · ${articles} 篇 · ${stops} 站 · ${pages} 页`,
 
+    'featured.label': '站内双语深度纪实',
+    'featured.read': '阅读全文',
+
     'filter.all': '全部',
     'filter.categoryAria': '按场景筛选日记',
+    'filter.provinceAria': '按省份筛选日记',
+    'filter.allProvinces': '全部省份',
+    'filter.searchAria': '搜索日记',
+    'filter.searchPlaceholder': '搜索标题、城市或省份…',
+    'filter.resultCount': '匹配 {n} 篇',
+    'filter.viewOnMap': '在路线图查看',
     'filters.reset': '清除筛选',
 
     'card.yuque': '查看语雀原稿',
 
     'empty.title': '该筛选下暂无日记',
-    'empty.subtitle': '该场景下暂无匹配日记，可清除筛选查看全部',
+    'empty.subtitle': '该筛选条件下暂无匹配日记，可清除筛选查看全部',
 
     'meta.city': '城市',
     'meta.date': '日期',
@@ -41,8 +50,17 @@ const journals: Record<Locale, Record<string, string>> = {
     'hero.download': 'Download the complete diary',
     'hero.downloadHint': `${volumes} vols · ${articles} essays · ${stops} stops · ${pages} pp`,
 
+    'featured.label': 'In-Depth Bilingual Field Report',
+    'featured.read': 'Read report',
+
     'filter.all': 'All',
     'filter.categoryAria': 'Filter journals by scene',
+    'filter.provinceAria': 'Filter journals by province',
+    'filter.allProvinces': 'All Provinces',
+    'filter.searchAria': 'Search journals',
+    'filter.searchPlaceholder': 'Search title, city, or province…',
+    'filter.resultCount': '{n} matching entries',
+    'filter.viewOnMap': 'View on route map',
     'filters.reset': 'Clear filters',
 
     'card.yuque': 'View original on Yuque',

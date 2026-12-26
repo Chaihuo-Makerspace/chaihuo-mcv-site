@@ -24,6 +24,13 @@ const deconstruct: Record<Locale, Record<string, string>> = {
     'tech.title': '车载技术',
     'tech.subtitle': '六大模块，构成一台开到哪里都能工作的移动 AI 实验室',
     'tech.viewSolution': '查看完整方案',
+    'tech.proofStop': '实地记录：{city}',
+
+    'equipment.eyebrow': '整车配置清单',
+    'equipment.title': '车载装备清单',
+    'equipment.subtitle': '三大系统、十二项核心装备，覆盖边缘计算、数字加工与离网能源',
+
+    'companion.eyebrow': '具身智能伙伴',
 
     'cocreate.eyebrow': '我们希望吸引谁',
     'cocreate.title': '合作伙伴共创',
@@ -79,6 +86,14 @@ const deconstruct: Record<Locale, Record<string, string>> = {
     'tech.title': 'Onboard Technology',
     'tech.subtitle': 'Six modules that make a mobile AI lab work wherever it drives',
     'tech.viewSolution': 'View full solution',
+    'tech.proofStop': 'Field stop: {city}',
+
+    'equipment.eyebrow': 'Hardware Manifest',
+    'equipment.title': 'Onboard Equipment Manifest',
+    'equipment.subtitle':
+      'Three systems and twelve core units spanning edge compute, digital fabrication, and off-grid power',
+
+    'companion.eyebrow': 'Embodied AI Companion',
 
     'cocreate.eyebrow': 'Who we want to attract',
     'cocreate.title': 'Partner Co-creation',

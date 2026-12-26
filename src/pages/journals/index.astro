@@ -2,19 +2,23 @@
 export const prerender = true;
 
 import JournalsContent from '@/app/components/JournalsContent';
+import yuqueJournalsData from '@/data/yuque-journals.json';
 import { expeditionStats } from '@/features/route-map/expedition-timeline';
 import { loadLocalizedStops } from '@/features/route-map/stops-loader';
 import type { Locale } from '@/i18n/index';
 import journalsDict from '@/i18n/journals';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { createDerivativeResolver } from '@/lib/derivatives';
-import yuqueJournalsData from '@/data/yuque-journals.json';
+import { getAllJournals, localizeJournal } from '@/lib/journals';
+import { formatProvinceLabel } from '@/lib/provinces';
 
 const locale = (Astro.currentLocale ?? 'zh') as Locale;
 const dict = journalsDict[locale];
 
 // 行程总览的数字从 stops 与 expedition-config 计算，不写死在字典里
-const stats = expeditionStats(await loadLocalizedStops(locale), []);
+const stops = await loadLocalizedStops(locale);
+const stopById = new Map(stops.map((s) => [s.id, s]));
+const stats = expeditionStats(stops, []);
 const t: Record<string, string> = {
   ...dict,
   'hero.meta': dict['hero.meta']
@@ -29,17 +33,44 @@ const t: Record<string, string> = {
 // 派生图缺失时回退 960px 原图，dev 首次启动或 CI 漏跑都不会瞎掉。
 const coverCard = createDerivativeResolver('/yuque-journals/card');
 
-// Island payload：只带卡片真正渲染的字段（slug / city / updatedAt 不下发）
-const yuqueCards = yuqueJournalsData.journals.map((j) => ({
-  id: j.id,
-  title: j.title,
-  date: j.date,
-  href: j.href,
-  coverImage: j.coverImage ? coverCard(j.coverImage) : null,
-  category: j.category,
-}));
+// Island payload：带卡片渲染与筛选所需字段
+const yuqueCards = yuqueJournalsData.journals.map((j) => {
+  const stop = stopById.get(j.city);
+  return {
+    id: j.id,
+    title: j.title,
+    date: j.date,
+    href: j.href,
+    coverImage: j.coverImage ? coverCard(j.coverImage) : null,
+    category: j.category,
+    cityId: stop?.id ?? null,
+    cityLabel: stop?.label ?? null,
+    provinceLabel: formatProvinceLabel(stop?.province, locale) || null,
+  };
+});
+
+// 仅下发已发布的站内双语深度纪实（排除 placeholder 和 draft）
+const featuredReports = (await getAllJournals())
+  .filter((j) => j.data.status === 'published')
+  .map((entry) => {
+    const report = localizeJournal(entry, stops, locale);
+    return {
+      slug: report.slug,
+      title: report.title,
+      excerpt: report.excerpt,
+      date: report.date,
+      cityLabel: report.cityLabel,
+      activities: report.activities,
+    };
+  });
 ---
 
 <BaseLayout title={t['title']} description={t['description']}>
-  <JournalsContent client:idle yuqueJournals={yuqueCards} locale={locale} t={t} />
+  <JournalsContent
+    client:idle
+    yuqueJournals={yuqueCards}
+    featuredReports={featuredReports}
+    locale={locale}
+    t={t}
+  />
 </BaseLayout>

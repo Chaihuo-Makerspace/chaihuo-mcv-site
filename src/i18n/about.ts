@@ -16,6 +16,8 @@ const about: Record<Locale, Record<string, string>> = {
     'stats.phases': '发展阶段',
     'stats.partners': '全球伙伴',
 
+    'pillars.label': '实践方式',
+
     'panorama.title': '柴火历程 · 全景',
     'panorama.subtitle': '2011 — 2026，15 年关键事件一览',
     'panorama.close': '关闭',
@@ -52,6 +54,8 @@ const about: Record<Locale, Record<string, string>> = {
     'stats.events': 'Key events',
     'stats.phases': 'Growth phases',
     'stats.partners': 'Global partners',
+
+    'pillars.label': 'How It Works',
 
     'panorama.title': 'Chaihuo Timeline · Panorama',
     'panorama.subtitle': '2011 — 2026, 15 years of key milestones',
