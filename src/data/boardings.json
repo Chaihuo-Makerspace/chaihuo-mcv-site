@@ -52,9 +52,9 @@
     "crewId": "kuang-zhonglun",
     "role": "技术担当",
     "boardedAt": {
-      "date": "2026-06-01",
-      "location": "成都",
-      "location_en": "Chengdu"
+      "date": "2026-06-15",
+      "location": "阿克苏",
+      "location_en": "Aksu"
     },
     "disembarkedAt": {
       "date": "2026-07-01",
@@ -105,9 +105,9 @@
       "location_en": "Chengdu"
     },
     "disembarkedAt": {
-      "date": "2026-06-01",
-      "location": "成都",
-      "location_en": "Chengdu",
+      "date": "2026-05-27",
+      "location": "巴塘",
+      "location_en": "Batang",
       "handoffTo": "haonan"
     }
   },
@@ -180,9 +180,9 @@
     "crewId": "yang-huakai",
     "role": "场景担当",
     "boardedAt": {
-      "date": "2026-06-01",
-      "location": "成都",
-      "location_en": "Chengdu"
+      "date": "2026-06-23",
+      "location": "克拉玛依",
+      "location_en": "Karamay"
     },
     "disembarkedAt": {
       "date": "2026-07-01",

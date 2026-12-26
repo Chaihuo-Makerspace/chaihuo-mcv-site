@@ -18,7 +18,8 @@ dependency install is needed in content-sync workflows.
 - **People avatars** — a few `public/people` photos are camera originals (up
   to 2MB) but render at 32–128px in the home `RoleTimeline`.
   `scripts/generate-people-avatars.mjs` writes `public/people/avatars/64/` and
-  `avatars/256/` WebP derivatives. `withAvatarDerivatives()` in
+  `avatars/256/` WebP derivatives, plus 4:5 crops for the home crew archive
+  (`avatars/face/`, `avatars/portrait/`) framed by `focus` in `team.json`. `withAvatarDerivatives()` in
   `src/lib/people.ts` resolves them with an `existsSync` fallback to the
   original; call it in `.astro` frontmatter only (at build time
   `import.meta.url` points into `dist/server`, so it also tries

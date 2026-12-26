@@ -161,44 +161,50 @@ export default function JournalsContent({ yuqueJournals = [], locale = 'zh', t }
         <div className="page-rail">
           {filteredYuqueJournals.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredYuqueJournals.map((entry) => (
-                <a
-                  key={entry.id}
-                  href={entry.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="group block bg-surface-card rounded-lg overflow-hidden shadow-xs hover:shadow-lg hover:border-neutral-400 border border-neutral-300 transition-[box-shadow,border-color,transform] duration-300 hover:-translate-y-0.5"
-                >
-                  <div className="aspect-[16/9] bg-neutral-100 overflow-hidden border-b border-neutral-300">
-                    {entry.coverImage ? (
-                      <img
-                        src={entry.coverImage}
-                        alt={entry.title}
-                        className="w-full h-full object-cover group-hover:scale-[1.025] transition-transform duration-500"
-                        loading="lazy"
-                        decoding="async"
-                        referrerPolicy="no-referrer"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-end bg-neutral-200 p-5">
-                        <span className="text-xs font-semibold text-neutral-500">
-                          {formatYuqueJournalDate(entry.date, locale)}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                  <div className="px-5 py-4">
-                    <h3 className="text-base font-bold text-neutral-900 line-clamp-1 leading-snug">
-                      {formatYuqueCardTitle(entry.title)}
-                    </h3>
-                    <p className="text-sm text-neutral-500 mt-3">
-                      {sceneLabel(locale, journalCategory(entry))}
-                      {' · '}
-                      {formatYuqueJournalDate(entry.date, locale)}
-                    </p>
-                  </div>
-                </a>
-              ))}
+              {filteredYuqueJournals.map((entry) => {
+                const displayTitle = formatYuqueCardTitle(entry.title);
+                return (
+                  <a
+                    key={entry.id}
+                    href={entry.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group flex flex-col bg-surface-card rounded-lg overflow-hidden shadow-xs hover:shadow-lg hover:border-neutral-400 border border-neutral-300 transition-[box-shadow,border-color,transform] duration-300 hover:-translate-y-0.5"
+                  >
+                    <div className="aspect-[16/9] bg-neutral-100 overflow-hidden border-b border-neutral-300">
+                      {entry.coverImage ? (
+                        <img
+                          src={entry.coverImage}
+                          alt={entry.title}
+                          className="w-full h-full object-cover group-hover:scale-[1.025] transition-transform duration-500"
+                          loading="lazy"
+                          decoding="async"
+                          referrerPolicy="no-referrer"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-end bg-neutral-200 p-5">
+                          <span className="text-xs font-semibold text-neutral-500">
+                            {formatYuqueJournalDate(entry.date, locale)}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex flex-1 flex-col px-5 py-4">
+                      <h3
+                        title={displayTitle}
+                        className="text-base font-bold text-neutral-900 line-clamp-2 leading-snug"
+                      >
+                        {displayTitle}
+                      </h3>
+                      <p className="text-sm text-neutral-500 mt-auto pt-3">
+                        {sceneLabel(locale, journalCategory(entry))}
+                        {' · '}
+                        {formatYuqueJournalDate(entry.date, locale)}
+                      </p>
+                    </div>
+                  </a>
+                );
+              })}
             </div>
           ) : (
             <div className="text-center py-24 bg-surface-card border border-neutral-300 rounded-2xl shadow-xs">

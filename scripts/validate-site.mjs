@@ -232,6 +232,21 @@ function validateStructuredData() {
     );
   }
 
+  const journalSlugs = new Set(
+    readJson('src/data/yuque-journals.json').journals.map((journal) => journal.slug),
+  );
+  for (const member of team) {
+    if (!member.contribution && !member.contribution_en) continue;
+    check(
+      Boolean(member.contribution && member.contribution_en),
+      `team.json:${member.id}: contribution needs both zh and en`,
+    );
+    check(
+      journalSlugs.has(member.contributionSource),
+      `team.json:${member.id}: contributionSource must be a known Yuque journal slug`,
+    );
+  }
+
   const boardingIds = hasUniqueIds(boardings, 'boardings.json');
   for (const boarding of boardings) {
     check(

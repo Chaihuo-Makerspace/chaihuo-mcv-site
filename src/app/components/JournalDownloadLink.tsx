@@ -11,7 +11,7 @@ interface Props {
 }
 
 /**
- * 完整日记 PDF 的下载入口。首页「旅途日记」区块和 /journals 页头共用。
+ * 完整日记 PDF 的下载入口。首页收官状态条、「旅途日记」区块和 /journals 页头共用。
  *
  * PDF 在 Seeed 文件服务器上，跨域链接的 download 属性会被浏览器忽略，
  * 所以用 target="_blank" 打开，由浏览器内置阅读器负责保存。

@@ -77,8 +77,14 @@ const team = defineCollection({
     role_en: z.string().optional(),
     // 没有照片的成员省略 image，时间线用姓名首字头像
     image: z.string().optional(),
+    // 脸在原图里的位置（0–1）：x/y 是中心，h 是裁切高度；头像墙和大图按它取景
+    focus: z.object({ x: z.number(), y: z.number(), h: z.number() }).optional(),
     bio: z.string().optional(),
     bio_en: z.string().optional(),
+    // 这个人在路上做了什么，依据必须是一篇日记（contributionSource = 语雀 slug）
+    contribution: z.string().optional(),
+    contribution_en: z.string().optional(),
+    contributionSource: z.string().optional(),
   }),
 });
 

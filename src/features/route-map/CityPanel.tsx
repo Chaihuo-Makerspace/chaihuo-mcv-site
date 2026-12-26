@@ -135,6 +135,7 @@ export default function CityPanel({
             <button
               type="button"
               disabled={!prev}
+              title={prev?.label}
               onClick={() => prev && onSelectCity?.(prev.id)}
               className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center gap-0.5 rounded-full px-1.5 py-0.5 hover:text-neutral-900 hover:bg-neutral-100 disabled:opacity-30 transition-colors duration-200 cursor-pointer"
             >
@@ -150,6 +151,7 @@ export default function CityPanel({
               {legCounter && <span className="tabular-nums">{legCounter}</span>}
               <button
                 type="button"
+                title={next?.label}
                 onClick={() => next && onSelectCity?.(next.id)}
                 disabled={!next}
                 className="inline-flex min-h-[32px] min-w-[32px] items-center justify-center gap-0.5 rounded-full px-1.5 py-0.5 hover:text-neutral-900 hover:bg-neutral-100 disabled:opacity-30 transition-colors duration-200 cursor-pointer"
@@ -281,7 +283,10 @@ export default function CityPanel({
                               <span className="block text-[10px] tabular-nums text-neutral-500">
                                 {j.date}
                               </span>
-                              <span className="line-clamp-2 text-[11.5px] leading-snug text-neutral-700 group-hover:text-neutral-900">
+                              <span
+                                title={j.title}
+                                className="line-clamp-2 text-[11.5px] leading-snug text-neutral-700 group-hover:text-neutral-900"
+                              >
                                 {j.title}
                               </span>
                             </span>

@@ -27,6 +27,7 @@ const home: Record<Locale, Record<string, string>> = {
     'status.finaleBadge': '圆满收官',
     'status.finaleStats':
       '{days} 天 · {km} 公里 · {count} 城 · {provinces} 省 · {workshops} 场工作坊',
+    'status.downloadDiary': '下载完整车长日记',
 
     'route.title1': '连接技术的',
     'route.title2': '每一个经纬度',
@@ -70,14 +71,16 @@ const home: Record<Locale, Record<string, string>> = {
     'timeline.titleFinale': `${PROJECT_PLANNED_DAYS} 天，一棒接一棒走完`,
     'timeline.bodyFinale':
       '领队、技术担当、媒体担当、场景担当四个岗位接力，把基地车从深圳开出去，又开回深圳。',
-    'timeline.archive.eyebrow': '同行者档案',
-    'timeline.archive.title': '{count} 位同行者',
-    'timeline.archive.hint': '点击时间轴上的头像，定位到对应的档案。',
-    'timeline.archive.all': '全部',
-    'timeline.archive.filterAria': '按岗位筛选同行者',
-    'timeline.archive.aboard': '在车',
-    'timeline.archive.ongoing': '在路上',
+    'timeline.archive.title': '他们在路上做了什么',
+    'timeline.archive.hint': '点一张脸看看',
+    'timeline.archive.wallAria': '选择一位同行者',
+    'timeline.archive.close': '收起',
     'timeline.archive.days': '{n} 天',
+    'timeline.archive.cities': '{n} 座城',
+    'timeline.archive.source': '出自日记',
+    'timeline.archive.mapStart': '起点',
+    'timeline.archive.mapEnd': '终点',
+    'timeline.archive.mapScs': '南海诸岛',
     'timeline.scrollHint': `← 拖动查看完整 ${PROJECT_PLANNED_DAYS} 天 →`,
     'timeline.gap': '交接空档 {from}–{to}',
 
@@ -136,6 +139,7 @@ const home: Record<Locale, Record<string, string>> = {
     'status.finaleBadge': 'Season complete',
     'status.finaleStats':
       '{days} days · {km} km · {count} cities · {provinces} provinces · {workshops} workshops',
+    'status.downloadDiary': "Download full captain's diary",
 
     'route.title1': 'Connecting technology',
     'route.title2': 'to every coordinate',
@@ -181,14 +185,16 @@ const home: Record<Locale, Record<string, string>> = {
     'timeline.titleFinale': `${PROJECT_PLANNED_DAYS} Days, One Relay, Complete`,
     'timeline.bodyFinale':
       'Team Lead, Tech Lead, Media Lead, Scenario Lead — four roles passed hand to hand, driving out of Shenzhen and back again.',
-    'timeline.archive.eyebrow': 'Crew Archive',
-    'timeline.archive.title': '{count} crew members',
-    'timeline.archive.hint': 'Click an avatar on the timeline to jump to that profile.',
-    'timeline.archive.all': 'All',
-    'timeline.archive.filterAria': 'Filter crew by role',
-    'timeline.archive.aboard': 'Aboard',
-    'timeline.archive.ongoing': 'On the road',
+    'timeline.archive.title': 'What they did on the road',
+    'timeline.archive.hint': 'Pick a face',
+    'timeline.archive.wallAria': 'Choose a crew member',
+    'timeline.archive.close': 'Close',
     'timeline.archive.days': '{n} days',
+    'timeline.archive.cities': '{n} cities',
+    'timeline.archive.source': 'From the journal',
+    'timeline.archive.mapStart': 'Start',
+    'timeline.archive.mapEnd': 'End',
+    'timeline.archive.mapScs': 'S. China Sea',
     'timeline.scrollHint': `← Drag to see all ${PROJECT_PLANNED_DAYS} days →`,
     'timeline.gap': 'Handoff gap {from}–{to}',
 

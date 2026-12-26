@@ -1,5 +1,7 @@
 import { motion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import type { CrewArchiveData } from '@/lib/crew-archive';
+import CrewArchive from './CrewArchive';
 import { defaultViewport, fadeUp, springTransition, stagger } from './motion';
 
 interface Segment {
@@ -10,7 +12,6 @@ interface Segment {
   image?: string;
   avatarThumb: string; // 64px WebP — 车道 32px 头像(@2x)；空串 = 无照片
   avatarCard: string; // 256px WebP — "在车上"最大 128px 头像(@2x)；空串 = 无照片
-  bio?: string;
   startDate: string;
   endDate: string | null; // null = ongoing
   handoffName: string | null;
@@ -45,6 +46,7 @@ interface RoleTimelineProps {
   legs: RouteLeg[];
   projectStart: string;
   projectEnd: string;
+  archive: CrewArchiveData;
   locale: 'zh' | 'en';
   t: Record<string, string>;
 }
@@ -70,25 +72,11 @@ function formatShortDate(iso: string, locale: 'zh' | 'en'): string {
   return `${d.getUTCMonth() + 1}-${String(d.getUTCDate()).padStart(2, '0')}`;
 }
 
-/** 档案卡用的点分日期：04.22 */
-function formatDotDate(iso: string): string {
-  return `${iso.slice(5, 7)}.${iso.slice(8, 10)}`;
-}
-
 /** 叶开炜的原图人物偏右，所有头像位置共用同一套裁切 */
 const avatarCropStyle = (crewId: string) =>
   crewId === 'ye-kaiwei'
     ? { transform: 'translateX(25%) scale(1.45)', transformOrigin: '26% 35%' }
     : undefined;
-
-interface CrewArchiveEntry {
-  crewId: string;
-  name: string;
-  avatarCard: string;
-  bio?: string;
-  roles: string[];
-  segments: Segment[];
-}
 
 /** 无照片成员的头像：姓名首字（拉丁名取首字母） */
 function AvatarInitial({ name, className }: { name: string; className: string }) {
@@ -241,6 +229,7 @@ export default function RoleTimeline({
   legs,
   projectStart,
   projectEnd,
+  archive,
   locale,
   t,
 }: RoleTimelineProps) {
@@ -291,7 +280,6 @@ export default function RoleTimeline({
 
   // 时间轴 ↔ 档案墙联动
   const [selectedCrewId, setSelectedCrewId] = useState<string | null>(null);
-  const [roleFilter, setRoleFilter] = useState<string>('all');
 
   // Mobile horizontal scroll: auto-scroll to today on mount
   const scrollerRef = useRef<HTMLDivElement>(null);
@@ -379,67 +367,15 @@ export default function RoleTimeline({
     return map;
   }, [roles]);
 
-  // 今天在车的成员（收官后为空）。水合前沿用 endDate === null 的判定，SSR 输出稳定。
-  const aboardIds = useMemo(() => {
-    const ids = new Set<string>();
-    if (isFinale) return ids;
-    for (const seg of segments) {
-      const aboard =
-        todayPct === null
-          ? seg.endDate === null
-          : seg.startDate <= todayIso && (seg.endDate === null || seg.endDate > todayIso);
-      if (aboard) ids.add(seg.crewId);
-    }
-    return ids;
-  }, [segments, todayPct, todayIso, isFinale]);
-
-  // 同行者档案：一人一张卡，多段任期合并展示；按第一次上车日期排序
-  const crewArchive = useMemo(() => {
-    const byCrew = new Map<string, CrewArchiveEntry>();
-    const sorted = [...segments].sort((a, b) => a.startDate.localeCompare(b.startDate));
-    for (const seg of sorted) {
-      const entry = byCrew.get(seg.crewId);
-      if (entry) {
-        entry.segments.push(seg);
-        if (!entry.roles.includes(seg.role)) entry.roles.push(seg.role);
-        if (!entry.bio && seg.bio) entry.bio = seg.bio;
-        if (!entry.avatarCard && seg.avatarCard) entry.avatarCard = seg.avatarCard;
-        continue;
-      }
-      byCrew.set(seg.crewId, {
-        crewId: seg.crewId,
-        name: seg.name,
-        avatarCard: seg.avatarCard,
-        bio: seg.bio,
-        roles: [seg.role],
-        segments: [seg],
-      });
-    }
-    return Array.from(byCrew.values());
-  }, [segments]);
-
-  const visibleArchive = useMemo(
-    () =>
-      roleFilter === 'all'
-        ? crewArchive
-        : crewArchive.filter((entry) => entry.roles.includes(roleFilter)),
-    [crewArchive, roleFilter],
-  );
-
-  // scroll = 从时间轴点进来：选中并滚到卡片；卡片自身点击则切换选中
-  const selectCrew = (crewId: string, scroll: boolean) => {
-    setSelectedCrewId((prev) => (prev === crewId && !scroll ? null : crewId));
-    const entry = crewArchive.find((e) => e.crewId === crewId);
-    if (entry && roleFilter !== 'all' && !entry.roles.includes(roleFilter)) setRoleFilter('all');
-    if (!scroll || typeof document === 'undefined') return;
-    requestAnimationFrame(() => {
-      const card = document.getElementById(`crew-card-${crewId}`);
-      if (!card) return;
-      const reduce =
-        typeof window.matchMedia === 'function' &&
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
-    });
+  // 点时间轴上的人：选中，并滚到下方的同行者档案
+  const archiveIds = useMemo(() => new Set(archive.people.map((p) => p.id)), [archive]);
+  const showInArchive = (crewId: string) => {
+    if (!archiveIds.has(crewId)) return;
+    setSelectedCrewId(crewId);
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document
+      .getElementById('crew-archive')
+      ?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
   };
 
   // Last leg that has actually started — planned legs (unvisited) carry placeholder
@@ -858,6 +794,7 @@ export default function RoleTimeline({
                                 !isFinale && hasToday && seg.startDate > todayIso;
                               const isCurrentTerm = !isPastTerm && !isFutureTerm;
                               const isSelected = selectedCrewId === seg.crewId;
+                              const inArchive = archiveIds.has(seg.crewId);
                               // 任期重叠且上车日期接近的人只在竖直方向错开；横坐标保留真实日期
                               const avatarOffset = layout?.offsetOf.get(seg.id) ?? 0;
                               const inCluster = (layout?.clusterSizeOf.get(seg.id) ?? 1) > 1;
@@ -922,8 +859,8 @@ export default function RoleTimeline({
                                   data-timeline-crew-id={seg.crewId}
                                   data-timeline-clustered={inCluster ? 'true' : 'false'}
                                   data-timeline-selected={isSelected ? 'true' : 'false'}
-                                  onClick={() => selectCrew(seg.crewId, true)}
-                                  className="absolute h-7 group cursor-pointer"
+                                  onClick={() => showInArchive(seg.crewId)}
+                                  className={`absolute h-7 group ${inArchive ? 'cursor-pointer' : ''}`}
                                   style={{
                                     left: `${startPct}%`,
                                     width: `${widthPct}%`,
@@ -984,12 +921,13 @@ export default function RoleTimeline({
                                     <button
                                       type="button"
                                       aria-label={`${seg.name} · ${roleLabel.get(seg.role) ?? seg.role}`}
+                                      disabled={!inArchive}
                                       aria-pressed={isSelected}
                                       onClick={(event) => {
                                         event.stopPropagation();
-                                        selectCrew(seg.crewId, true);
+                                        showInArchive(seg.crewId);
                                       }}
-                                      className={`absolute -translate-x-1/2 -translate-y-1/2 z-10 block p-0 rounded-full overflow-hidden bg-neutral-100 cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-brand-dark ${
+                                      className={`absolute -translate-x-1/2 -translate-y-1/2 z-10 block p-0 rounded-full overflow-hidden bg-neutral-100 enabled:cursor-pointer transition-colors duration-200 focus-visible:outline-none focus-visible:ring-brand-dark ${
                                         isSelected
                                           ? 'ring-[3px] ring-brand-dark'
                                           : 'ring-2 ring-white'
@@ -1055,145 +993,13 @@ export default function RoleTimeline({
             {t['timeline.scrollHint']}
           </p>
         </motion.div>
-
-        {/* 同行者档案：全员接力名录，按角色筛选；与上方时间轴双向联动 */}
-        {crewArchive.length > 0 && (
-          <div className="mt-16 md:mt-20 pt-10 border-t border-neutral-200">
-            <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-              <div>
-                <h3 className="text-xs uppercase tracking-[0.3em] text-neutral-400 mb-3">
-                  {t['timeline.archive.eyebrow']}
-                </h3>
-                <p className="text-xl md:text-2xl font-bold text-neutral-900">
-                  {t['timeline.archive.title'].replace('{count}', String(crewArchive.length))}
-                </p>
-                <p className="mt-2 text-sm text-neutral-500">{t['timeline.archive.hint']}</p>
-              </div>
-              <fieldset
-                aria-label={t['timeline.archive.filterAria']}
-                className="m-0 flex min-w-0 flex-wrap gap-2 border-0 p-0"
-              >
-                {[{ key: 'all', label: t['timeline.archive.all'] }, ...roles].map((role) => {
-                  const active = roleFilter === role.key;
-                  return (
-                    <button
-                      key={role.key}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setRoleFilter(role.key)}
-                      className={`cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-                        active
-                          ? 'border-neutral-900 bg-neutral-900 text-white'
-                          : 'border-neutral-200 bg-surface-card text-neutral-600 hover:border-neutral-400 hover:text-neutral-900'
-                      }`}
-                    >
-                      {role.label}
-                    </button>
-                  );
-                })}
-              </fieldset>
-            </div>
-
-            <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-5">
-              {visibleArchive.map((entry) => {
-                const isSelected = selectedCrewId === entry.crewId;
-                const isAboard = aboardIds.has(entry.crewId);
-                return (
-                  <li key={entry.crewId} id={`crew-card-${entry.crewId}`} className="scroll-mt-24">
-                    <button
-                      type="button"
-                      aria-pressed={isSelected}
-                      onClick={() => selectCrew(entry.crewId, false)}
-                      className={`flex h-full w-full cursor-pointer flex-col rounded-2xl border p-5 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
-                        isSelected
-                          ? 'border-brand-dark bg-brand-light'
-                          : 'border-neutral-200 bg-surface-card hover:border-neutral-300'
-                      }`}
-                    >
-                      <span className="flex items-center gap-4">
-                        <span className="h-16 w-16 shrink-0 overflow-hidden rounded-full bg-neutral-100 ring-1 ring-neutral-200">
-                          {entry.avatarCard ? (
-                            <img
-                              src={entry.avatarCard}
-                              alt=""
-                              width={64}
-                              height={64}
-                              loading="lazy"
-                              className="h-full w-full object-cover"
-                              style={avatarCropStyle(entry.crewId)}
-                            />
-                          ) : (
-                            <AvatarInitial name={entry.name} className="text-xl" />
-                          )}
-                        </span>
-                        <span className="min-w-0">
-                          <span className="block text-[11px] font-semibold uppercase tracking-[0.15em] text-brand-dark">
-                            {entry.roles.map((r) => roleLabel.get(r) ?? r).join(' · ')}
-                          </span>
-                          <span className="mt-0.5 flex items-center gap-2 text-lg font-bold leading-tight text-neutral-900">
-                            {entry.name}
-                            {isAboard && (
-                              <span className="rounded-full bg-brand px-2 py-0.5 text-[10px] font-semibold text-brand-foreground">
-                                {t['timeline.archive.aboard']}
-                              </span>
-                            )}
-                          </span>
-                        </span>
-                      </span>
-
-                      <span className="mt-4 flex flex-col gap-1.5">
-                        {entry.segments.map((seg) => {
-                          const end = seg.endDate ?? (hasToday ? todayIso : null);
-                          const days = end ? Math.max(1, daysBetween(seg.startDate, end)) : null;
-                          return (
-                            <span
-                              key={seg.id}
-                              className="flex flex-wrap items-baseline gap-x-1.5 font-mono text-[11px] tabular-nums text-neutral-600"
-                            >
-                              <span className="text-neutral-800">{seg.startLocation}</span>
-                              <span>{formatDotDate(seg.startDate)}</span>
-                              <span className="text-neutral-400" aria-hidden="true">
-                                →
-                              </span>
-                              {seg.endDate ? (
-                                <>
-                                  {seg.endLocation && (
-                                    <span className="text-neutral-800">{seg.endLocation}</span>
-                                  )}
-                                  <span>{formatDotDate(seg.endDate)}</span>
-                                </>
-                              ) : (
-                                <span className="text-neutral-800">
-                                  {t['timeline.archive.ongoing']}
-                                </span>
-                              )}
-                              {days !== null && (
-                                <span className="text-brand-dark">
-                                  {'· '}
-                                  {t['timeline.archive.days'].replace('{n}', String(days))}
-                                </span>
-                              )}
-                            </span>
-                          );
-                        })}
-                      </span>
-
-                      {entry.bio && (
-                        <span
-                          className={`mt-3 block text-sm leading-relaxed text-neutral-600 ${
-                            isSelected ? '' : 'line-clamp-3'
-                          }`}
-                        >
-                          {entry.bio}
-                        </span>
-                      )}
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        )}
+        <CrewArchive
+          archive={archive}
+          selectedId={selectedCrewId}
+          onSelect={setSelectedCrewId}
+          roleLabel={roleLabel}
+          t={t}
+        />
       </div>
     </section>
   );
