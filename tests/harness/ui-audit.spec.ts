@@ -57,7 +57,9 @@ test.describe('ui accessibility audit', () => {
           }
           const imageAlt = element.querySelector('img[alt]')?.getAttribute('alt')?.trim();
           if (imageAlt) return imageAlt;
-          const svgTitle = element.querySelector('svg title')?.textContent?.trim();
+          const svgTitle = element
+            .querySelector('svg:not([aria-hidden="true"]) title')
+            ?.textContent?.trim();
           if (svgTitle) return svgTitle;
           return element.textContent?.replace(/\s+/g, ' ').trim() ?? '';
         };

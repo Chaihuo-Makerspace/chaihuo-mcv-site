@@ -52,6 +52,8 @@ const route: Record<Locale, Record<string, string>> = {
     'route.stats.days': '天在路上',
     'route.stats.km': '公里',
     'route.stats.cities': '城',
+    'route.stats.provinces': '省',
+    'route.stats.workshops': '场工作坊',
     'route.stats.journals': '篇日记',
     'route.stats.maxAlt': '最高海拔(m)',
     // Story river
@@ -112,6 +114,8 @@ const route: Record<Locale, Record<string, string>> = {
     'route.stats.days': 'days on the road',
     'route.stats.km': 'km',
     'route.stats.cities': 'cities',
+    'route.stats.provinces': 'provinces',
+    'route.stats.workshops': 'workshops',
     'route.stats.journals': 'journals',
     'route.stats.maxAlt': 'peak (m)',
     'route.river.title': 'Story river · by date',

@@ -66,6 +66,8 @@ const heroImages = heroesData.map((h) => ({ ...h, imageMobile: heroMobile(h.imag
 const firstHero = heroImages[0];
 
 const cities = await loadLocalizedStops(locale);
+const provinceCount = new Set(cities.filter((c) => c.visited && c.province).map((c) => c.province))
+  .size;
 
 // 首页「路上的故事」视频条（飞书 Base 同步产物，scripts/sync-live-videos.mjs）
 const videos = videosData.videos.map((video) =>
@@ -189,6 +191,7 @@ const projectJsonLd = {
   <HomeContent
     client:load
     cities={islandCities}
+    provinceCount={provinceCount}
     heroImages={heroImages}
     timeline={timeline}
     press={press}

@@ -6,11 +6,15 @@ dev/build time** (`pnpm dev` / `pnpm build` run the generators), so no
 dependency install is needed in content-sync workflows.
 
 - **Yuque covers** — synced covers are 960px originals (~100KB median, 5MB
-  total) but the route page renders them at 36–132px.
-  `scripts/generate-cover-thumbs.mjs` writes `public/yuque-journals/thumb/`
-  (208px) and `card/` (480px) WebP derivatives. `withCoverDerivatives()` in
-  `src/lib/journals.ts` checks each file with `existsSync` and falls back to
-  the original, so a missing derivative degrades instead of 404-ing.
+  total). The route page renders them at 36–132px, the journals list at about
+  350px. `scripts/generate-cover-thumbs.mjs` writes
+  `public/yuque-journals/thumb/` (208px) and `card/` (480px) WebP derivatives.
+  The route page resolves them through `withCoverDerivatives()` in
+  `src/lib/journals.ts`; the journals list (`src/pages/journals/index.astro`
+  and its `/en/` mirror) resolves `card/` through
+  `createDerivativeResolver('/yuque-journals/card')`. Both check each file
+  with `existsSync` and fall back to the original, so a missing derivative
+  degrades instead of 404-ing.
 - **People avatars** — a few `public/people` photos are camera originals (up
   to 2MB) but render at 32–128px in the home `RoleTimeline`.
   `scripts/generate-people-avatars.mjs` writes `public/people/avatars/64/` and

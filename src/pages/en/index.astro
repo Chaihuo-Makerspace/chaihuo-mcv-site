@@ -34,6 +34,8 @@ const press = pressData.map((p) => ({
 }));
 
 const cities = await loadLocalizedStops(locale);
+const provinceCount = new Set(cities.filter((c) => c.visited && c.province).map((c) => c.province))
+  .size;
 
 // 首页共建伙伴条（与 zh 首页同一数据源，英文读 description_en）
 const partnerLogoFiles = import.meta.glob('@/assets/partners/*.{png,svg}', {
@@ -188,5 +190,5 @@ const projectJsonLd = {
   {/* Bilibili modal player: pre-warm the connection */}
   <link slot="head" rel="preconnect" href="https://player.bilibili.com" crossorigin />
   <link slot="head" rel="dns-prefetch" href="https://player.bilibili.com" />
-  <HomeContent client:load cities={islandCities} heroImages={heroImages} timeline={timeline} press={press} partners={partners} videos={videos} locale={locale} t={t} />
+  <HomeContent client:load cities={islandCities} provinceCount={provinceCount} heroImages={heroImages} timeline={timeline} press={press} partners={partners} videos={videos} locale={locale} t={t} />
 </BaseLayout>

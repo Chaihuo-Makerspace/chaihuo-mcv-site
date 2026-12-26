@@ -2,12 +2,14 @@
 id: changchun-aug17
 order: 45
 visited: true
+routeOnly: true
+revisitOf: city-220100
 label: 长春
 label_en: Changchun
 province: 吉林省
 lng: 125.3245
 lat: 43.8868
-altitude: "0"
+altitude: "219"
 relationType: community
 themes:
   - maker

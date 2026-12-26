@@ -148,20 +148,30 @@ export default function RouteContent({ cities, journals, locale = 'zh', t }: Pro
   const pageDesc = getT('route.pageDesc', '柴火基地车在中国地图上走过的路。');
   const backHref = locale === 'zh' ? '/' : '/en';
 
-  // All five numbers are derived from the stops + journals — nothing here is
-  // hand-maintained copy that can drift out of date.
+  // Derived from stops, journals, and expedition-config — no hand-maintained UI numbers.
+  const isFinale = stats.cities > 0 && stats.visitedCities === stats.cities;
   const statItems: { value: string; label: string }[] = [
     {
       value: stats.days != null && liveDays != null ? String(liveDays) : '—',
       label: getT('route.stats.days', '天在路上'),
     },
     {
-      value: `${stats.visitedKm}+`,
+      value: isFinale
+        ? stats.visitedKm.toLocaleString('en-US')
+        : `${stats.visitedKm.toLocaleString('en-US')}+`,
       label: getT('route.stats.km', '公里'),
     },
     {
-      value: `${stats.visitedCities}/${stats.cities}`,
+      value: isFinale ? String(stats.visitedCities) : `${stats.visitedCities}/${stats.cities}`,
       label: getT('route.stats.cities', '城'),
+    },
+    {
+      value: String(stats.provinces),
+      label: getT('route.stats.provinces', '省'),
+    },
+    {
+      value: String(stats.workshops),
+      label: getT('route.stats.workshops', '场工作坊'),
     },
     {
       value: String(stats.journals),
@@ -243,9 +253,9 @@ export default function RouteContent({ cities, journals, locale = 'zh', t }: Pro
             </h1>
             <p className="truncate text-xs font-medium text-neutral-500">{pageDesc}</p>
           </div>
-          <dl className="ml-auto flex flex-none items-baseline gap-6">
+          <dl className="ml-auto flex flex-none items-baseline gap-4 xl:gap-6">
             {statItems.map((s) => (
-              <div key={s.label} className="flex items-baseline gap-1.5">
+              <div key={s.label} className="flex items-baseline gap-1.5 whitespace-nowrap">
                 <dd className="text-sm font-extrabold tabular-nums leading-none text-neutral-900">
                   {s.value}
                 </dd>
@@ -283,7 +293,7 @@ export default function RouteContent({ cities, journals, locale = 'zh', t }: Pro
               </a>
             </div>
 
-            <dl className="mt-3 grid grid-cols-5 gap-2 border-y border-neutral-200 py-2.5">
+            <dl className="mt-3 grid grid-cols-4 gap-x-2 gap-y-2.5 border-y border-neutral-200 py-2.5 sm:grid-cols-7">
               {statItems.map((s) => (
                 <div key={s.label}>
                   <dd className="text-[15px] font-extrabold tabular-nums leading-none text-neutral-900">

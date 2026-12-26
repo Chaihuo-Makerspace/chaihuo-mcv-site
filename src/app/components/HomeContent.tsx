@@ -9,12 +9,14 @@ const Slider = (
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 import { ChevronDown, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { CAPTAINS_DIARY_PDF_URL } from '@/config/downloads';
 import { PROJECT_PLANNED_DAYS } from '@/config/project';
 import expeditionConfig from '@/data/expedition-config.json';
 import { daysOnRoad } from '@/features/route-map/expedition-timeline';
 import { MAP_BG } from '@/features/route-map/map-style';
 import RoutePreview from '@/features/route-map/RoutePreview';
 import { currentCity, isRouteOnlyCity, type ProjectableStop } from '@/features/route-map/types';
+import { PROVINCE_VISITED } from '@/features/route-map/visited-provinces';
 import type { Locale } from '@/i18n/index';
 import { localePath } from '@/i18n/index';
 import {
@@ -25,6 +27,7 @@ import {
   springTransition,
   stagger,
 } from '../components/motion';
+import JournalDownloadLink from './JournalDownloadLink';
 import LiveVideos, { type LiveVideo } from './LiveVideos';
 import RoleTimeline from './RoleTimeline';
 
@@ -87,6 +90,7 @@ interface PartnerItem {
 
 interface Props {
   cities: HomeStop[];
+  provinceCount?: number;
   heroImages: HeroImage[];
   timeline: TimelineData;
   press?: PressItem[];
@@ -121,6 +125,7 @@ const labCards = [
 
 export default function HomeContent({
   cities,
+  provinceCount = PROVINCE_VISITED.length,
   heroImages,
   timeline,
   press = [],
@@ -145,6 +150,7 @@ export default function HomeContent({
   );
   const cityTotal = officialCities.length;
   const roadKm = expeditionConfig.actualRoadKm;
+  const workshops = expeditionConfig.workshops;
   // 「已出发 N 天」依赖当天日期。首页是 prerender 的,构建期算好的数字会冻进 HTML,
   // 客户端水合再算一次就会对不上(React #418)。挂载后再算,SSR 与首渲染同为 null。
   const [departureDays, setDepartureDays] = useState<number | null>(null);
@@ -417,8 +423,10 @@ export default function HomeContent({
                 <span className="text-white/70 tabular-nums">
                   {t['status.finaleStats']
                     .replace('{days}', String(finaleDays))
+                    .replace('{km}', kmLabel)
                     .replace('{count}', String(visitedCount))
-                    .replace('{km}', kmLabel)}
+                    .replace('{provinces}', String(provinceCount))
+                    .replace('{workshops}', String(workshops))}
                 </span>
               </>
             ) : (
@@ -510,12 +518,22 @@ export default function HomeContent({
                       </span>
                       <span className="text-xs tabular-nums text-neutral-500">
                         {'· '}
+                        {(t['telemetry.km'] ?? '{km} 公里').replace('{km}', kmLabel)}
+                        {' · '}
                         {(t['telemetry.cities'] ?? '{count} 城').replace(
                           '{count}',
                           String(visitedCount),
                         )}
                         {' · '}
-                        {(t['telemetry.km'] ?? '{km} 公里').replace('{km}', kmLabel)}
+                        {(t['telemetry.provinces'] ?? '{provinces} 省').replace(
+                          '{provinces}',
+                          String(provinceCount),
+                        )}
+                        {' · '}
+                        {(t['telemetry.workshops'] ?? '{workshops} 场工作坊').replace(
+                          '{workshops}',
+                          String(workshops),
+                        )}
                       </span>
                     </p>
                     <div className="mt-4">
@@ -871,7 +889,10 @@ export default function HomeContent({
               </h2>
               <p className="text-neutral-500 text-sm max-w-lg">{t['cta.body']}</p>
             </motion.div>
-            <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3">
+            <motion.div
+              variants={fadeUp}
+              className="flex flex-col sm:flex-row sm:flex-wrap gap-3 lg:w-[26rem] lg:shrink-0"
+            >
               <motion.a
                 href={localePath('/journals', locale)}
                 className="inline-flex items-center gap-2 bg-neutral-900 text-white px-6 py-3 rounded-sm hover:bg-brand hover:text-brand-foreground transition-colors duration-200 cursor-pointer text-sm font-medium whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
@@ -888,6 +909,15 @@ export default function HomeContent({
                 {t['cta.join']}
                 <ChevronDown className="w-4 h-4 -rotate-90" />
               </motion.a>
+              {/* 下载入口：文案较长，窄屏允许换行，避免撑出横向溢出 */}
+              <motion.div {...buttonPress} className="inline-flex max-w-full">
+                <JournalDownloadLink
+                  href={CAPTAINS_DIARY_PDF_URL}
+                  label={t['cta.download']}
+                  hint={t['cta.downloadHint']}
+                  className="max-w-full flex-wrap border border-neutral-300 text-neutral-700 px-6 py-3 rounded-sm hover:border-brand hover:text-brand text-sm font-medium"
+                />
+              </motion.div>
             </motion.div>
           </motion.div>
         </section>
