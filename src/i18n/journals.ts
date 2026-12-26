@@ -7,7 +7,7 @@ const journals: Record<Locale, Record<string, string>> = {
   zh: {
     title: '旅途日记',
     description: '柴火基地车的旅途日记 — 城市、人物、设备，从每一站的真实记录长出来。',
-    'hero.subtitle': 'Journals',
+    'hero.subtitle': '车长与随车纪实',
     'hero.title': '旅途日记',
     'hero.body': '一站一篇，记录路上真实发生的事',
     'hero.meta': '{days} 天 · {km} 公里 · {cities} 城 · {provinces} 省 · {workshops} 场工作坊',

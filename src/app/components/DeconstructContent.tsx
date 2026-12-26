@@ -144,10 +144,12 @@ function SectionHeading({
   eyebrow,
   title,
   subtitle,
+  locale = 'zh',
 }: {
   eyebrow?: string;
   title: string;
   subtitle?: string;
+  locale?: Locale;
 }) {
   return (
     <motion.div
@@ -159,7 +161,9 @@ function SectionHeading({
     >
       {eyebrow && (
         <motion.p
-          className="text-sm tracking-[0.3em] text-neutral-500 uppercase mb-3"
+          className={`text-xs font-semibold text-neutral-500 mb-3 ${
+            locale === 'zh' ? 'tracking-[0.12em]' : 'tracking-[0.22em] uppercase'
+          }`}
           variants={fadeUp}
           transition={springTransition}
         >
@@ -201,7 +205,7 @@ export default function DeconstructContent({
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-surface">
         {/* ═══════ 1. HERO — 理念 + 整车技术图 ═══════ */}
-        <section className="pt-24 pb-16">
+        <section className="pt-28 md:pt-32 pb-12 md:pb-14">
           <div className="page-rail">
             <motion.div
               className="text-center mb-12"
@@ -211,14 +215,16 @@ export default function DeconstructContent({
               viewport={defaultViewport}
             >
               <motion.p
-                className="text-sm tracking-[0.3em] text-neutral-500 uppercase mb-3"
+                className={`text-xs font-semibold text-neutral-500 mb-3 ${
+                  locale === 'zh' ? 'tracking-[0.12em]' : 'tracking-[0.22em] uppercase'
+                }`}
                 variants={fadeUp}
                 transition={springTransition}
               >
                 {t['hero.subtitle']}
               </motion.p>
               <motion.h1
-                className="text-5xl md:text-6xl font-bold text-neutral-900 mb-4"
+                className="text-4xl md:text-5xl font-bold tracking-tight text-neutral-900 mb-4"
                 variants={fadeUp}
                 transition={springTransition}
               >
@@ -293,6 +299,7 @@ export default function DeconstructContent({
               eyebrow={t['tech.eyebrow']}
               title={t['tech.title']}
               subtitle={t['tech.subtitle']}
+              locale={locale}
             />
 
             <motion.div
@@ -307,7 +314,7 @@ export default function DeconstructContent({
                 const body = (
                   <>
                     {mod.solution && (
-                      <div className="h-28 overflow-hidden -mx-4 -mt-4 mb-3 rounded-t-xl">
+                      <div className="h-28 overflow-hidden -mx-5 -mt-5 mb-4 rounded-t-xl">
                         <img
                           src={mod.solution.image}
                           alt={mod.solution.title}
@@ -338,7 +345,7 @@ export default function DeconstructContent({
                   </>
                 );
                 const cardClass =
-                  'bg-surface-card rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col';
+                  'bg-surface-card rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col';
                 return mod.solution ? (
                   <motion.a
                     key={mod.id}
@@ -375,6 +382,7 @@ export default function DeconstructContent({
               eyebrow={t['cocreate.eyebrow']}
               title={t['cocreate.title']}
               subtitle={t['cocreate.subtitle']}
+              locale={locale}
             />
 
             {/* 共创逻辑三步 */}
@@ -404,7 +412,7 @@ export default function DeconstructContent({
               ].map((step, index) => (
                 <motion.div
                   key={step.title}
-                  className="bg-surface rounded-xl p-4 shadow-sm"
+                  className="bg-surface rounded-xl p-5 shadow-sm"
                   variants={fadeUp}
                   transition={springTransition}
                 >
@@ -576,6 +584,7 @@ export default function DeconstructContent({
               eyebrow={t['opensource.eyebrow']}
               title={t['opensource.title']}
               subtitle={t['opensource.subtitle']}
+              locale={locale}
             />
 
             {/* 呼唤朋友 — 把方案复制到更多地方 */}

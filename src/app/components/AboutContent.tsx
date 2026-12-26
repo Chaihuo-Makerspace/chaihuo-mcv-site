@@ -392,11 +392,13 @@ export default function AboutContent({
       {/* Hero — 左右分栏：信息 | 图片 */}
       <section className="relative min-h-[480px] md:min-h-[560px]">
         {/* Left — 信息区，左缘与全站 page-rail 对齐；右图桌面铺到视口右缘 */}
-        <div className="page-rail relative z-10 flex flex-col justify-center pt-28 md:pt-32 pb-10 md:pb-12">
+        <div className="page-rail relative z-10 flex flex-col justify-center pt-28 md:pt-32 pb-12 md:pb-14">
           <div className="md:w-1/2 md:pr-8">
             <motion.div variants={stagger(0.12)} initial="hidden" animate="visible">
               <motion.p
-                className="text-xs tracking-[0.3em] text-neutral-500 uppercase mb-3"
+                className={`text-xs font-semibold text-neutral-500 mb-3 ${
+                  locale === 'zh' ? 'tracking-[0.12em]' : 'tracking-[0.22em] uppercase'
+                }`}
                 variants={fadeUp}
                 transition={springTransition}
               >
@@ -405,14 +407,14 @@ export default function AboutContent({
               <motion.h1
                 variants={fadeUp}
                 transition={springTransition}
-                className="text-2xl sm:text-3xl md:text-4xl font-bold text-neutral-900 mb-4 leading-tight"
+                className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-neutral-900 mb-4 leading-tight"
               >
                 {t['hero.title']}
               </motion.h1>
               <motion.p
                 variants={fadeUp}
                 transition={springTransition}
-                className="text-sm md:text-base text-neutral-500 leading-relaxed mb-8 max-w-md"
+                className="text-base text-neutral-600 mb-5 max-w-lg leading-relaxed"
               >
                 {t['hero.body']}
               </motion.p>
@@ -420,7 +422,7 @@ export default function AboutContent({
                 <motion.p
                   variants={fadeUp}
                   transition={springTransition}
-                  className="text-sm md:text-base text-neutral-700 leading-relaxed mb-8 max-w-md font-medium"
+                  className="text-sm text-neutral-600 pl-4 border-l-2 border-brand mb-8 max-w-lg leading-relaxed"
                 >
                   {projectIntro.intro}
                 </motion.p>

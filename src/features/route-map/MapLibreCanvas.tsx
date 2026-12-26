@@ -382,7 +382,9 @@ export default function MapLibreCanvas({
 
       map.on('load', () => {
         if (cancelled) return;
-        // 最新抵达城市 = 全页视觉焦点(唯一的循环动画 marker)
+        // 最新抵达城市 = 全页视觉焦点；收官后切为静态双环起终点徽章
+        const visible = cities.filter((c) => !isRouteOnlyCity(c));
+        const isFinale = visible.length > 0 && visible.every((c) => c.visited);
         const lastVisited = currentCity(cities);
         for (const city of cities) {
           if (isRouteOnlyCity(city)) continue;
@@ -392,7 +394,10 @@ export default function MapLibreCanvas({
           const el = document.createElement('button');
           el.type = 'button';
           el.className = city.visited ? 'mlc-marker mlc-marker--visited' : 'mlc-marker';
-          if (isLatest) el.classList.add('mlc-marker--latest');
+          if (isLatest) {
+            el.classList.add('mlc-marker--latest');
+            if (isFinale) el.classList.add('mlc-marker--finale');
+          }
           // Dot size carries journal density: a bare stop and a stop with 13
           // field journals are no longer the same mark.
           if (n >= 4) el.classList.add('mlc-marker--dense');

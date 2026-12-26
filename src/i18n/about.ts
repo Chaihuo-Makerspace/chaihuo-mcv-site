@@ -4,8 +4,8 @@ const about: Record<Locale, Record<string, string>> = {
   zh: {
     title: '关于柴火',
     description: '从 2011 年创客空间到 2026 年移动 AI 实验室——柴火创客空间 15 年历程与愿景。',
-    'hero.subtitle': 'About Chaihuo',
-    'hero.title': '柴火 15 年，从创客空间到基地车。',
+    'hero.subtitle': '关于柴火',
+    'hero.title': '柴火 15 年，从创客空间到基地车',
     'hero.body':
       '自 2011 年成立以来，柴火创客空间始终是连接创意与制造的桥梁。十五年来，无数想法在这里萌芽、原型化、量产直至走向全球。',
     'hero.discoverMission': '了解基地车起源与使命',

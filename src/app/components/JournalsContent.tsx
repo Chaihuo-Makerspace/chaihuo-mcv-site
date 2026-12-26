@@ -87,13 +87,17 @@ export default function JournalsContent({ yuqueJournals = [], locale = 'zh', t }
   return (
     <div className="min-h-screen bg-surface">
       {/* 顶部 Hero —— 纯静态标记：不靠 JS 入场，无脚本时也完整可见 */}
-      <section className="pt-28 pb-12">
+      <section className="pt-28 md:pt-32 pb-12 md:pb-14">
         <div className="page-rail">
           <div>
-            <p className="text-xs font-semibold tracking-[0.3em] text-neutral-500 uppercase mb-3">
+            <p
+              className={`text-xs font-semibold text-neutral-500 mb-3 ${
+                locale === 'zh' ? 'tracking-[0.12em]' : 'tracking-[0.22em] uppercase'
+              }`}
+            >
               {t['hero.subtitle']}
             </p>
-            <h1 className="text-4xl md:text-5xl font-bold text-neutral-900 mb-4 tracking-tight">
+            <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-neutral-900 mb-4">
               {t['hero.title']}
             </h1>
             <p className="text-base text-neutral-500 max-w-xl leading-relaxed">{t['hero.body']}</p>
@@ -105,7 +109,7 @@ export default function JournalsContent({ yuqueJournals = [], locale = 'zh', t }
                 href={CAPTAINS_DIARY_PDF_URL}
                 label={t['hero.download']}
                 hint={t['hero.downloadHint']}
-                className="max-w-full flex-wrap rounded-xl border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-700 hover:border-neutral-900 hover:text-neutral-900"
+                className="max-w-full flex-wrap rounded-full border border-neutral-300 px-5 py-2.5 text-sm font-medium text-neutral-700 hover:border-neutral-900 hover:text-neutral-900"
               />
             </div>
           </div>
@@ -113,7 +117,7 @@ export default function JournalsContent({ yuqueJournals = [], locale = 'zh', t }
       </section>
 
       <section
-        className={`sticky ${navHidden ? 'top-0' : 'top-[64px]'} z-40 border-b border-neutral-300 bg-surface-card py-4 shadow-xs`}
+        className={`sticky ${navHidden ? 'top-0' : 'top-[64px]'} z-40 border-t border-neutral-200 border-b border-neutral-300 bg-surface-card py-4 shadow-xs`}
       >
         <div className="page-rail flex flex-wrap items-center justify-between gap-4">
           {/* biome-ignore lint/a11y/useSemanticElements: 筛选 chip 组无对应原生元素 */}

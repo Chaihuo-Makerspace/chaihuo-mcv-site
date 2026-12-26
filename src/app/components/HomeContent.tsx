@@ -8,7 +8,7 @@ const Slider = (
 ) as typeof ReactSlick;
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
-import { ChevronDown, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { CAPTAINS_DIARY_PDF_URL } from '@/config/downloads';
 import { PROJECT_PLANNED_DAYS } from '@/config/project';
 import expeditionConfig from '@/data/expedition-config.json';
@@ -90,6 +90,12 @@ interface PartnerItem {
   logo?: string;
 }
 
+interface EquipmentCategory {
+  id: string;
+  title: string;
+  items: Array<{ name: string; spec: string }>;
+}
+
 interface Props {
   cities: HomeStop[];
   provinceCount?: number;
@@ -98,6 +104,7 @@ interface Props {
   press?: PressItem[];
   partners?: PartnerItem[];
   videos?: LiveVideo[];
+  equipment?: EquipmentCategory[];
   locale?: Locale;
   t: Record<string, string>;
 }
@@ -108,21 +115,24 @@ type HomeStop = ProjectableStop & {
 };
 
 const labCards = [
-  [
-    'lab.aiTitle',
-    'lab.aiDesc',
-    'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800&q=80',
-  ],
-  [
-    'lab.fabTitle',
-    'lab.fabDesc',
-    'https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800&q=80',
-  ],
-  [
-    'lab.spaceTitle',
-    'lab.spaceDesc',
-    'https://images.unsplash.com/photo-1497366216548-37526070297c?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=800&q=80',
-  ],
+  {
+    equipmentId: 'ai-compute',
+    titleKey: 'lab.aiTitle',
+    descKey: 'lab.aiDesc',
+    image: '/deconstruct/solutions/intelligent-video-analytics.jpg',
+  },
+  {
+    equipmentId: 'digital-fab',
+    titleKey: 'lab.fabTitle',
+    descKey: 'lab.fabDesc',
+    image: '/deconstruct/notes/3d-scan.png',
+  },
+  {
+    equipmentId: 'power-life',
+    titleKey: 'lab.spaceTitle',
+    descKey: 'lab.spaceDesc',
+    image: '/heroes/karst-guangxi.webp',
+  },
 ] as const;
 
 export default function HomeContent({
@@ -133,9 +143,15 @@ export default function HomeContent({
   press = [],
   partners = [],
   videos = [],
+  equipment = [],
   locale = 'zh',
   t,
 }: Props) {
+  const eyebrowTracking = locale === 'zh' ? 'tracking-[0.12em]' : 'tracking-[0.22em] uppercase';
+  const equipmentById = useMemo(
+    () => new Map(equipment.map((category) => [category.id, category])),
+    [equipment],
+  );
   const sortedCities = useMemo(() => [...cities].sort((a, b) => a.order - b.order), [cities]);
   const officialCities = useMemo(
     () => sortedCities.filter((city) => !isRouteOnlyCity(city)),
@@ -230,7 +246,7 @@ export default function HomeContent({
     <button
       type="button"
       onClick={onClick}
-      className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-20 w-10 h-10 flex items-center justify-center rounded-full bg-black/30 hover:bg-black/60 focus-visible:bg-black/60 text-white border border-white/20 hover:border-white/50 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+      className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-20 w-10 h-10 flex items-center justify-center rounded-full bg-neutral-950/30 hover:bg-neutral-950/60 focus-visible:bg-neutral-950/60 text-white border border-white/20 hover:border-white/50 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
       aria-label={t['carousel.prevAria'] ?? (locale === 'en' ? 'Previous slide' : '上一张')}
     >
       <ChevronLeft size={20} />
@@ -241,7 +257,7 @@ export default function HomeContent({
     <button
       type="button"
       onClick={onClick}
-      className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-20 w-10 h-10 flex items-center justify-center rounded-full bg-black/30 hover:bg-black/60 focus-visible:bg-black/60 text-white border border-white/20 hover:border-white/50 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+      className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-20 w-10 h-10 flex items-center justify-center rounded-full bg-neutral-950/30 hover:bg-neutral-950/60 focus-visible:bg-neutral-950/60 text-white border border-white/20 hover:border-white/50 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
       aria-label={t['carousel.nextAria'] ?? (locale === 'en' ? 'Next slide' : '下一张')}
     >
       <ChevronRight size={20} />
@@ -281,7 +297,7 @@ export default function HomeContent({
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen">
         {/* Hero Banner */}
-        <section className="relative h-screen min-h-[600px] bg-black text-white">
+        <section className="relative h-dvh min-h-[600px] bg-neutral-950 text-white">
           <Slider ref={sliderRef} {...sliderSettings} className="h-full">
             {heroImages.map((image, index) => {
               // 桌面/移动两套背景按断点互斥显示;display:none 的背景图浏览器不下载,
@@ -289,36 +305,36 @@ export default function HomeContent({
               const withBg = (url: string) =>
                 index === 0 || !deferRest ? { backgroundImage: `url(${url})` } : undefined;
               return (
-                <div key={image.image} className="h-screen min-h-[600px] relative">
+                <div key={image.image} className="h-dvh min-h-[600px] relative">
                   <div
-                    className="h-screen min-h-[600px] bg-cover bg-center hidden md:block"
+                    className="h-dvh min-h-[600px] bg-cover bg-center hidden md:block"
                     style={withBg(image.image)}
                     role="img"
                     aria-label={image.alt ?? t['hero.title']}
                   >
-                    <div className="absolute inset-0 bg-black/40" />
+                    <div className="absolute inset-0 bg-neutral-950/40" />
                   </div>
                   <div
-                    className="h-screen min-h-[600px] bg-cover bg-center md:hidden"
+                    className="h-dvh min-h-[600px] bg-cover bg-center md:hidden"
                     style={withBg(image.imageMobile ?? image.image)}
                     role="img"
                     aria-label={image.alt ?? t['hero.title']}
                   >
-                    <div className="absolute inset-0 bg-black/40" />
+                    <div className="absolute inset-0 bg-neutral-950/40" />
                   </div>
                 </div>
               );
             })}
           </Slider>
 
-          {/* 轮播 播放/暂停按钮(WCAG 2.2.2);样式与两侧箭头一致,半透明黑底 */}
+          {/* 轮播 播放/暂停按钮(WCAG 2.2.2);样式与两侧箭头一致,半透明深底 */}
           {!prefersReducedMotion && (
             <button
               type="button"
               onClick={toggleHeroAutoplay}
               aria-label={heroPaused ? t['hero.play'] : t['hero.pause']}
               aria-pressed={heroPaused}
-              className="absolute bottom-8 right-4 md:right-8 z-20 w-10 h-10 flex items-center justify-center rounded-full bg-black/30 hover:bg-black/60 focus-visible:bg-black/60 text-white border border-white/20 hover:border-white/50 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+              className="absolute bottom-8 right-4 md:right-8 z-20 w-10 h-10 flex items-center justify-center rounded-full bg-neutral-950/30 hover:bg-neutral-950/60 focus-visible:bg-neutral-950/60 text-white border border-white/20 hover:border-white/50 transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
             >
               {heroPaused ? <Play size={18} /> : <Pause size={18} />}
             </button>
@@ -344,14 +360,14 @@ export default function HomeContent({
                   </span>
                 </motion.h1>
                 <motion.p
-                  className="text-base md:text-lg text-neutral-300 mb-6 leading-relaxed max-w-lg"
+                  className="text-lg md:text-xl font-medium text-white/95 mb-3 max-w-xl"
                   variants={fadeLeft}
                   transition={springTransition}
                 >
                   {t['hero.subtitle']}
                 </motion.p>
                 <motion.p
-                  className="text-base md:text-lg text-neutral-300 mb-10 max-w-lg leading-relaxed"
+                  className="text-sm md:text-base text-white/80 mb-8 max-w-lg leading-relaxed"
                   variants={fadeLeft}
                   transition={springTransition}
                 >
@@ -360,42 +376,30 @@ export default function HomeContent({
                 <motion.div
                   variants={{ hidden: { opacity: 0, y: 14 }, visible: { opacity: 1, y: 0 } }}
                   transition={{ y: springTransition, opacity: { duration: 0.12, ease: 'easeOut' } }}
-                  className="flex flex-wrap gap-4"
+                  className="flex flex-wrap gap-3"
                 >
-                  {/* 了解我们 (About Us) */}
+                  {/* 探索完整路线 */}
                   <motion.a
-                    href={localePath('/about', locale)}
-                    className="pointer-events-auto border border-white/20 bg-surface-card/5 backdrop-blur-sm text-white px-8 py-4 rounded-full flex items-center gap-2 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                    whileHover={{
-                      y: -4,
-                      scale: 1.02,
-                      backgroundColor: 'rgba(255, 255, 255, 0.15)',
-                      borderColor: 'rgba(255, 255, 255, 0.4)',
-                      boxShadow: '0 12px 30px rgba(0, 0, 0, 0.25)',
-                    }}
+                    href={localePath('/route', locale)}
+                    className="pointer-events-auto inline-flex items-center gap-2 bg-brand text-brand-foreground hover:bg-brand-hover font-semibold px-7 py-3.5 rounded-full shadow-lg transition-colors duration-200 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950"
+                    whileHover={{ y: -2 }}
                     whileTap={{ scale: 0.98 }}
                     transition={{ type: 'spring', damping: 20, stiffness: 300 }}
                   >
-                    <span>{t['hero.aboutAction']}</span>
-                    <ChevronRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-200" />
+                    <span>{t['hero.routeAction']}</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
                   </motion.a>
 
-                  {/* 加入行动 (Join Action) */}
+                  {/* 阅读现场日记 */}
                   <motion.a
-                    href={localePath('/guide', locale)}
-                    className="pointer-events-auto border border-brand/35 bg-brand/10 backdrop-blur-md text-brand px-8 py-4 rounded-full flex items-center gap-2 cursor-pointer font-semibold group shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                    whileHover={{
-                      y: -4,
-                      scale: 1.02,
-                      backgroundColor: 'rgba(243, 210, 48, 0.2)',
-                      borderColor: 'rgba(243, 210, 48, 0.55)',
-                      boxShadow: '0 15px 35px rgba(243, 210, 48, 0.25)',
-                    }}
+                    href={localePath('/journals', locale)}
+                    className="pointer-events-auto inline-flex items-center gap-2 border border-white/35 bg-neutral-950/35 hover:bg-neutral-950/55 backdrop-blur-md text-white font-medium px-7 py-3.5 rounded-full transition-colors duration-200 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-950"
+                    whileHover={{ y: -2 }}
                     whileTap={{ scale: 0.98 }}
                     transition={{ type: 'spring', damping: 20, stiffness: 300 }}
                   >
-                    <span>{t['hero.joinAction']}</span>
-                    <ChevronRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-200" />
+                    <span>{t['hero.journalsAction']}</span>
+                    <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
                   </motion.a>
                 </motion.div>
               </motion.div>
@@ -409,7 +413,7 @@ export default function HomeContent({
         </section>
 
         {/* 实时任务状态条 — hero 图片之后,独立一条 */}
-        <div className="bg-neutral-900 text-white">
+        <div className="bg-surface-dark text-white">
           {isFinale && finaleEnd ? (
             <div className="page-rail py-3.5 lg:py-3 flex flex-col items-center gap-y-2.5 lg:flex-row lg:items-center lg:justify-between lg:gap-x-6 text-sm">
               <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-3 gap-y-1.5 min-w-0">
@@ -436,7 +440,7 @@ export default function HomeContent({
               <JournalDownloadLink
                 href={CAPTAINS_DIARY_PDF_URL}
                 label={t['status.downloadDiary']}
-                className="shrink-0 whitespace-nowrap rounded-full border border-brand/50 bg-brand/10 px-4 py-2 lg:py-1.5 text-xs xl:text-sm font-medium text-brand hover:border-brand hover:bg-brand hover:text-brand-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-900"
+                className="shrink-0 whitespace-nowrap rounded-full border border-brand/50 bg-brand/10 px-4 py-2 lg:py-1.5 text-xs xl:text-sm font-medium text-brand hover:border-brand hover:bg-brand hover:text-brand-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-surface-dark"
               />
             </div>
           ) : (
@@ -472,7 +476,7 @@ export default function HomeContent({
           )}
         </div>
 
-        <section className="bg-neutral-50 text-black py-16 md:py-20">
+        <section className="bg-surface-card text-neutral-900 py-16 md:py-24">
           <div className="page-rail">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch">
               {/* 左侧栏: 路线叙事 + 当前站点事实卡 (Col-span 5) */}
@@ -590,7 +594,7 @@ export default function HomeContent({
                 <motion.div variants={fadeUp} className="pt-2">
                   <motion.a
                     href={localePath('/route', locale)}
-                    className="inline-flex items-center gap-2 bg-neutral-900 hover:bg-brand text-white hover:text-brand-foreground px-6 py-3.5 rounded-xl transition-[background-color,color,box-shadow] duration-300 cursor-pointer text-sm font-bold shadow-lg hover:shadow-brand/20 group w-full justify-center lg:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                    className="inline-flex items-center gap-2 bg-neutral-900 hover:bg-brand text-white hover:text-brand-foreground px-7 py-3.5 rounded-full transition-[background-color,color,box-shadow] duration-300 cursor-pointer text-sm font-bold shadow-lg hover:shadow-brand/20 group w-full justify-center lg:w-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                     whileHover={{ y: -2 }}
                     whileTap={{ scale: 0.98 }}
                   >
@@ -641,11 +645,18 @@ export default function HomeContent({
         </section>
 
         {/* 路上的故事：飞书 Base 同步的 B 站/抖音视频（地图之下、共建伙伴之上） */}
-        {videos.length > 0 && <LiveVideos locale={locale} t={t} videos={videos} />}
+        {videos.length > 0 && (
+          <div className="border-t border-neutral-200/80">
+            <LiveVideos locale={locale} t={t} videos={videos} />
+          </div>
+        )}
 
-        {/* 共建伙伴条（4a：信任背书，与媒体报道同区不分线；主办/联合发起一行，合作支持一行） */}
+        {/* 共建伙伴条（4a：信任背书，与媒体报道同区；主办/联合发起一行，合作支持一行） */}
         {partners.length > 0 && (
-          <section data-partners-bar className="py-14 md:py-16 bg-neutral-50">
+          <section
+            data-partners-bar
+            className="bg-surface-card border-t border-neutral-200/80 pt-16 md:pt-20 pb-10"
+          >
             <div className="page-rail">
               <motion.p
                 variants={fadeUp}
@@ -653,7 +664,7 @@ export default function HomeContent({
                 whileInView="visible"
                 viewport={defaultViewport}
                 transition={springTransition}
-                className="text-xs uppercase tracking-[0.2em] text-neutral-500 mb-8 text-center"
+                className={`text-xs ${eyebrowTracking} text-neutral-500 mb-8 text-center`}
               >
                 {t['partners.label']}
               </motion.p>
@@ -736,20 +747,30 @@ export default function HomeContent({
 
         {/* 媒体报道：固定 3 行窗口 + 原生横向滚动（滚轮/shift+双指/触屏横滑原生生效；14 条全保留，精选置前高亮） */}
         {pressCards.length > 0 && (
-          <section className="pt-16 md:pt-20 pb-[30px] md:pb-[30px] bg-neutral-50 overflow-hidden">
-            <div className="page-rail">
-              <div className="relative mb-8">
-                <motion.p
+          <section
+            className={`bg-surface-card pb-16 md:pb-20 overflow-hidden ${
+              partners.length > 0 ? '' : 'border-t border-neutral-200/80 pt-16 md:pt-20'
+            }`}
+          >
+            <div
+              className={`page-rail ${partners.length > 0 ? 'border-t border-neutral-200/60 pt-10' : ''}`}
+            >
+              <div className="flex items-end justify-between gap-4 mb-8">
+                <motion.div
                   variants={fadeUp}
                   initial="hidden"
                   whileInView="visible"
                   viewport={defaultViewport}
                   transition={springTransition}
-                  className="text-xs uppercase tracking-[0.2em] text-neutral-500 text-center"
                 >
-                  {t['press.label']}
-                </motion.p>
-                <div className="absolute right-0 top-1/2 hidden -translate-y-1/2 items-center gap-2 md:flex">
+                  <p className={`text-xs ${eyebrowTracking} text-neutral-500 mb-2`}>
+                    {t['press.eyebrow']}
+                  </p>
+                  <h2 className="text-2xl md:text-3xl font-bold text-neutral-900">
+                    {t['press.label']}
+                  </h2>
+                </motion.div>
+                <div className="hidden md:flex items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={() => pressScrollBy(-1)}
@@ -797,7 +818,11 @@ export default function HomeContent({
                               : 'border-neutral-300 bg-surface-card/70 p-4 hover:border-brand/40 focus-visible:border-brand/40'
                           }`}
                         >
-                          <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full inline-flex mb-2.5 text-neutral-600 bg-neutral-100 border border-neutral-200">
+                          <span
+                            className={`text-[10px] font-bold px-2.5 py-1 rounded-full inline-flex mb-2.5 text-neutral-600 bg-neutral-100 border border-neutral-200 ${
+                              locale === 'en' ? 'uppercase tracking-wider' : 'tracking-[0.04em]'
+                            }`}
+                          >
                             {pressCategoryLabel(item.category)}
                             {featured ? ` · ${locale === 'en' ? 'Featured' : '精选'}` : ''}
                           </span>
@@ -837,12 +862,12 @@ export default function HomeContent({
         />
 
         {/* 基地车概况 - 流动的基础设施 */}
-        <section className="py-20 bg-surface-card">
+        <section className="py-20 md:py-24 bg-surface border-t border-neutral-200/80">
           <div className="page-rail">
-            <h2 className="text-3xl md:text-4xl font-bold text-center mb-4 text-black">
+            <h2 className="text-3xl md:text-4xl font-bold text-center mb-4 text-neutral-900">
               {t['lab.title']}
             </h2>
-            <p className="text-center text-neutral-500 mb-16 max-w-2xl mx-auto">
+            <p className="text-center text-neutral-500 mb-14 max-w-2xl mx-auto">
               {t['lab.subtitle']}
             </p>
 
@@ -853,32 +878,69 @@ export default function HomeContent({
               whileInView="visible"
               viewport={defaultViewport}
             >
-              {labCards.map(([title, desc, image]) => (
-                <motion.div
-                  key={title}
-                  className="bg-surface-card rounded-lg overflow-hidden shadow-sm border border-neutral-300 hover:shadow-md transition-shadow duration-200"
-                  variants={fadeUp}
-                  whileHover={{ y: -4 }}
-                  transition={springTransition}
-                >
-                  <div
-                    className="h-64 bg-cover bg-center"
-                    style={{ backgroundImage: `url(${image})` }}
-                  />
-                  <div className="p-6">
-                    <h3 className="text-xl md:text-2xl font-semibold mb-3 text-black">
-                      {t[title]}
-                    </h3>
-                    <p className="text-neutral-500 mb-4">{t[desc]}</p>
-                  </div>
-                </motion.div>
-              ))}
+              {labCards.map((card) => {
+                const category = equipmentById.get(card.equipmentId);
+                const specs = category?.items ?? [];
+                return (
+                  <motion.div
+                    key={card.equipmentId}
+                    className="flex flex-col bg-surface-card rounded-xl overflow-hidden shadow-sm border border-neutral-300 hover:shadow-md transition-shadow duration-200"
+                    variants={fadeUp}
+                    whileHover={{ y: -4 }}
+                    transition={springTransition}
+                  >
+                    <div className="aspect-[16/10] bg-neutral-100 overflow-hidden">
+                      <img
+                        src={card.image}
+                        alt={t[card.titleKey]}
+                        loading="lazy"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="p-6 flex flex-1 flex-col">
+                      <h3 className="text-xl md:text-2xl font-semibold mb-3 text-neutral-900">
+                        {t[card.titleKey]}
+                      </h3>
+                      <p className="text-sm leading-relaxed text-neutral-600">{t[card.descKey]}</p>
+                      {specs.length > 0 && (
+                        <ul
+                          className="mt-auto pt-4 flex flex-wrap gap-1.5"
+                          aria-label={category?.title}
+                        >
+                          {specs.map((item) => (
+                            <li
+                              key={item.name}
+                              className="max-w-full rounded-md border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-[11px] leading-snug text-neutral-700"
+                            >
+                              <span className="font-medium text-neutral-900">{item.name}</span>
+                              <span className="mx-1 text-neutral-300" aria-hidden="true">
+                                ·
+                              </span>
+                              <span className="font-mono text-neutral-500">{item.spec}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </motion.div>
+                );
+              })}
             </motion.div>
+
+            <div className="mt-12 flex justify-center">
+              <a
+                href={localePath('/deconstruct', locale)}
+                className="inline-flex items-center gap-2 rounded-full border border-neutral-300 bg-surface-card hover:border-neutral-900 px-7 py-3 text-sm font-semibold text-neutral-900 transition-colors duration-200 cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+              >
+                <span>{t['lab.cta']}</span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
+              </a>
+            </div>
           </div>
         </section>
 
         {/* 旅途日记 CTA */}
-        <section className="py-16 border-t border-neutral-300">
+        <section className="bg-surface-card py-16 md:py-20 border-t border-neutral-200/80">
           <motion.div
             className="page-rail flex flex-col md:flex-row md:items-center md:justify-between gap-6"
             initial="hidden"
@@ -887,33 +949,20 @@ export default function HomeContent({
             variants={stagger(0.15)}
           >
             <motion.div variants={fadeUp}>
-              <p className="text-xs uppercase tracking-[0.15em] text-neutral-500 mb-2">
-                {t['cta.label']}
-              </p>
+              <p className={`text-xs ${eyebrowTracking} text-neutral-500 mb-2`}>{t['cta.label']}</p>
               <h2 className="text-2xl md:text-3xl font-bold text-neutral-900 mb-2">
                 {t['cta.title']}
               </h2>
               <p className="text-neutral-500 text-sm max-w-lg">{t['cta.body']}</p>
             </motion.div>
-            <motion.div
-              variants={fadeUp}
-              className="flex flex-col sm:flex-row sm:flex-wrap gap-3 lg:w-[26rem] lg:shrink-0"
-            >
+            <motion.div variants={fadeUp} className="flex flex-wrap items-center gap-3">
               <motion.a
                 href={localePath('/journals', locale)}
-                className="inline-flex items-center gap-2 bg-neutral-900 text-white px-6 py-3 rounded-sm hover:bg-brand hover:text-brand-foreground transition-colors duration-200 cursor-pointer text-sm font-medium whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                className="inline-flex items-center gap-2 bg-neutral-900 text-white px-6 py-3 rounded-full hover:bg-brand hover:text-brand-foreground transition-colors duration-200 cursor-pointer text-sm font-medium whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                 {...buttonPress}
               >
                 {t['cta.explore']}
-                <ChevronDown className="w-4 h-4 -rotate-90" />
-              </motion.a>
-              <motion.a
-                href={localePath('/guide', locale)}
-                className="inline-flex items-center gap-2 border border-neutral-300 text-neutral-700 px-6 py-3 rounded-sm hover:border-brand hover:text-brand transition-colors duration-200 cursor-pointer text-sm font-medium whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
-                {...buttonPress}
-              >
-                {t['cta.join']}
-                <ChevronDown className="w-4 h-4 -rotate-90" />
+                <ArrowRight className="w-4 h-4" />
               </motion.a>
               {/* 下载入口：文案较长，窄屏允许换行，避免撑出横向溢出 */}
               <motion.div {...buttonPress} className="inline-flex max-w-full">
@@ -921,9 +970,17 @@ export default function HomeContent({
                   href={CAPTAINS_DIARY_PDF_URL}
                   label={t['cta.download']}
                   hint={t['cta.downloadHint']}
-                  className="max-w-full flex-wrap border border-neutral-300 text-neutral-700 px-6 py-3 rounded-sm hover:border-brand hover:text-brand text-sm font-medium"
+                  className="max-w-full flex-wrap border border-neutral-300 text-neutral-700 px-6 py-3 rounded-full hover:border-brand hover:text-brand text-sm font-medium"
                 />
               </motion.div>
+              <motion.a
+                href={localePath('/guide', locale)}
+                className="inline-flex items-center gap-2 border border-neutral-300 text-neutral-700 px-6 py-3 rounded-full hover:border-brand hover:text-brand transition-colors duration-200 cursor-pointer text-sm font-medium whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+                {...buttonPress}
+              >
+                {t['cta.join']}
+                <ArrowRight className="w-4 h-4" />
+              </motion.a>
             </motion.div>
           </motion.div>
         </section>

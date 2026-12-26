@@ -5,6 +5,7 @@ import HomeContent from '@/app/components/HomeContent';
 import type { LiveVideo } from '@/app/components/LiveVideos';
 import { PROJECT_START, timelineEndFor } from '@/config/project';
 import boardingsData from '@/data/boardings.json';
+import equipmentData from '@/data/equipment.json';
 import heroesData from '@/data/heroes.json';
 import videosData from '@/data/live-videos.json';
 import partnersData from '@/data/partners.json';
@@ -20,6 +21,7 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import { buildCrewArchive } from '@/lib/crew-archive';
 import { createDerivativeResolver } from '@/lib/derivatives';
 import { withAvatarDerivatives } from '@/lib/people';
+import { localizeVideoCategories } from '@/lib/video-categories.mjs';
 
 const locale = (Astro.currentLocale ?? 'zh') as Locale;
 const t = home[locale];
@@ -72,8 +74,21 @@ const provinceCount = new Set(cities.filter((c) => c.visited && c.province).map(
 
 // 首页「路上的故事」视频条（飞书 Base 同步产物，scripts/sync-live-videos.mjs）
 const videos = videosData.videos.map((video) =>
-  localize(video, ['eyebrow', 'eyebrows', 'title', 'description'], locale),
+  localizeVideoCategories(
+    localize(video, ['eyebrow', 'eyebrows', 'title', 'description'], locale),
+    locale,
+  ),
 ) as LiveVideo[];
+
+// 首页「移动的AI实验室」硬件规格（与 /deconstruct 共用同一份 equipment.json）
+const equipment = equipmentData.map((category) => ({
+  id: category.id,
+  title: localize(category, ['title'], locale).title,
+  items: category.items.map((item) => {
+    const localized = localize(item, ['name', 'spec'], locale);
+    return { name: localized.name, spec: localized.spec };
+  }),
+}));
 
 // Island payload:HomeContent/RoutePreview 只读地图几何,
 // 事件/人物/散文等完整 Stop 数据不出服务端(timeline legs 仍用完整 cities)
@@ -198,6 +213,7 @@ const projectJsonLd = {
     press={press}
     partners={partners}
     videos={videos}
+    equipment={equipment}
     locale={locale}
     t={t}
   />

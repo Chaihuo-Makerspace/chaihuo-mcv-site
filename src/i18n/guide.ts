@@ -5,7 +5,7 @@ const guide: Record<Locale, Record<string, string>> = {
   zh: {
     title: '上车指南',
     description: '加入柴火基地车的行动——跟车同行、在地共创、在地赋能，多种参与方式等你选择。',
-    'hero.subtitle': 'Get Involved',
+    'hero.subtitle': '参与共建',
     'hero.title': '加入行动',
     'hero.body': '你不是看客，是答案的一部分',
 

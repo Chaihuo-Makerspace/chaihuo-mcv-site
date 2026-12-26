@@ -1,3 +1,4 @@
+import { PROJECT_PLANNED_DAYS } from '@/config/project';
 import type { Locale } from './index';
 
 const deconstruct: Record<Locale, Record<string, string>> = {
@@ -19,7 +20,7 @@ const deconstruct: Record<Locale, Record<string, string>> = {
     'specs.fabValue': '3D打印 · CNC',
     'specs.fab': '制造中心',
 
-    'tech.eyebrow': '车上现在有什么',
+    'tech.eyebrow': '实车验证装备',
     'tech.title': '车载技术',
     'tech.subtitle': '六大模块，构成一台开到哪里都能工作的移动 AI 实验室',
     'tech.viewSolution': '查看完整方案',
@@ -39,8 +40,7 @@ const deconstruct: Record<Locale, Record<string, string>> = {
     'cocreate.courseLink': '查看课程详情',
     'cocreate.courseScenarios': '关联场景',
     'cocreate.programsTitle': '共创方案',
-    'cocreate.programsSubtitle':
-      '有场景、有需求，或想学习这方面的技术——联系我们，我们开车过去，培训并落地实施方案',
+    'cocreate.programsSubtitle': `第一季 ${PROJECT_PLANNED_DAYS} 天已完成实车验证。有场景、有需求，或想在当地开展培训与合作，联系我们继续共建`,
     'cocreate.cta': '了解合作方式',
 
     'opensource.eyebrow': '我们未来要做什么',
@@ -53,8 +53,8 @@ const deconstruct: Record<Locale, Record<string, string>> = {
     'cases.viewAll': '前往语雀查看全部',
     'cases.viewAllMobile': '前往语雀查看全部手记',
 
-    'cta.title': '想亲身体验普罗米修斯号？',
-    'cta.body': '从跟车同行到在地合作，多种方式等你参与',
+    'cta.title': '想把普罗米修斯号的经验带到本地？',
+    'cta.body': `第一季 ${PROJECT_PLANNED_DAYS} 天已收官，在地共创、方案培训与开源复刻持续开放`,
     'cta.button': '查看上车指南',
   },
   en: {
@@ -75,7 +75,7 @@ const deconstruct: Record<Locale, Record<string, string>> = {
     'specs.fabValue': '3D Printing · CNC',
     'specs.fab': 'Fab Center',
 
-    'tech.eyebrow': "What's onboard today",
+    'tech.eyebrow': 'Field-tested onboard tech',
     'tech.title': 'Onboard Technology',
     'tech.subtitle': 'Six modules that make a mobile AI lab work wherever it drives',
     'tech.viewSolution': 'View full solution',
@@ -97,8 +97,7 @@ const deconstruct: Record<Locale, Record<string, string>> = {
     'cocreate.courseLink': 'View course',
     'cocreate.courseScenarios': 'Related scenarios',
     'cocreate.programsTitle': 'How Co-creation Works',
-    'cocreate.programsSubtitle':
-      'Got a scenario, a need, or the wish to learn? Reach out — we drive to you, train on site and land the solution',
+    'cocreate.programsSubtitle': `Season One proved this mobile AI setup across ${PROJECT_PLANNED_DAYS} days on the road. Have a local scenario, training need, or partnership idea? Reach out to build together`,
     'cocreate.cta': 'Explore partnership options',
 
     'opensource.eyebrow': "What we'll do next",
@@ -111,8 +110,8 @@ const deconstruct: Record<Locale, Record<string, string>> = {
     'cases.viewAll': 'View all on Yuque',
     'cases.viewAllMobile': 'View all logs on Yuque',
 
-    'cta.title': 'Want to experience Prometheus in person?',
-    'cta.body': 'From riding along to local partnerships — many ways to participate',
+    'cta.title': 'Want to bring Prometheus to your community?',
+    'cta.body': `Season One wrapped after ${PROJECT_PLANNED_DAYS} days. Local co-creation, hands-on training, and open-source replication remain open.`,
     'cta.button': 'See How to Join',
   },
 };
