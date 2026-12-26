@@ -14,17 +14,28 @@ import projectIntroData from '@/data/project-intro.json';
 import teamData from '@/data/team.json';
 import { buildRouteLegs } from '@/features/route-map/route-legs';
 import { loadLocalizedStops } from '@/features/route-map/stops-loader';
+import expeditionsDict from '@/i18n/expeditions';
 import home from '@/i18n/home';
 import type { Locale } from '@/i18n/index';
 import { localize } from '@/i18n/index';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { buildCrewArchive } from '@/lib/crew-archive';
 import { createDerivativeResolver } from '@/lib/derivatives';
+import { getActiveExpedition, getPublicExpeditions, localizeExpedition } from '@/lib/fleet';
 import { withAvatarDerivatives } from '@/lib/people';
 import { localizeVideoCategories } from '@/lib/video-categories.mjs';
 
 const locale = (Astro.currentLocale ?? 'en') as Locale;
 const t = home[locale];
+const expT = expeditionsDict[locale];
+
+const activeExpedition = getActiveExpedition();
+const publicExpeditions = getPublicExpeditions().map((exp) => localizeExpedition(exp, locale));
+const archiveBarLabels = {
+  label: expT['bar.label'],
+  liveLabel: expT['status.live'],
+  archivedLabel: expT['status.archived'],
+};
 
 // 首页媒体报道（C：featured 置顶 + 完整时间线，一源两处渲染）
 const press = pressData.map((p) => ({
@@ -36,7 +47,7 @@ const press = pressData.map((p) => ({
   category: p.category ?? 'media',
 }));
 
-const cities = await loadLocalizedStops(locale);
+const cities = await loadLocalizedStops(locale, activeExpedition.id);
 const provinceCount = new Set(cities.filter((c) => c.visited && c.province).map((c) => c.province))
   .size;
 
@@ -206,5 +217,20 @@ const projectJsonLd = {
   {/* Bilibili modal player: pre-warm the connection */}
   <link slot="head" rel="preconnect" href="https://player.bilibili.com" crossorigin />
   <link slot="head" rel="dns-prefetch" href="https://player.bilibili.com" />
-  <HomeContent client:load cities={islandCities} provinceCount={provinceCount} heroImages={heroImages} timeline={timeline} press={press} partners={partners} videos={videos} equipment={equipment} locale={locale} t={t} />
+  <HomeContent
+    client:load
+    cities={islandCities}
+    provinceCount={provinceCount}
+    heroImages={heroImages}
+    timeline={timeline}
+    press={press}
+    partners={partners}
+    videos={videos}
+    equipment={equipment}
+    expeditions={publicExpeditions}
+    activeExpeditionId={activeExpedition.id}
+    archiveBarLabels={archiveBarLabels}
+    locale={locale}
+    t={t}
+  />
 </BaseLayout>

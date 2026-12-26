@@ -85,9 +85,15 @@ function loadTsModule(relativePath) {
     {
       exports: module.exports,
       module,
-      // 只放行仓库内 `@/` 别名（如 i18n 读 @/config/project 的天数常量），同样转译加载
+      // 只放行仓库内 `@/` 别名（如 i18n 读 @/config/project -> @/lib/fleet -> @/data/*.json），同样转译加载
       require: (specifier) => {
-        if (specifier.startsWith('@/')) return loadTsModule(`src/${specifier.slice(2)}.ts`);
+        if (specifier.startsWith('@/')) {
+          const rel = `src/${specifier.slice(2)}`;
+          if (rel.endsWith('.json')) return readJson(rel);
+          if (fs.existsSync(path.join(root, `${rel}.ts`))) return loadTsModule(`${rel}.ts`);
+          if (fs.existsSync(path.join(root, `${rel}.json`))) return readJson(`${rel}.json`);
+          return loadTsModule(`${rel}.ts`);
+        }
         throw new Error(`${relativePath}: unexpected runtime import ${specifier}`);
       },
     },
@@ -196,7 +202,85 @@ function validateRouteMirrors() {
   }
 }
 
-function validateStructuredData() {
+function validateFleetRegistry() {
+  const vesselsPath = 'src/data/vessels.json';
+  const expeditionsPath = 'src/data/expeditions.json';
+  const validKinds = new Set(['vehicle', 'boat', 'bed', 'pod']);
+  const validStatuses = new Set(['live', 'archived', 'upcoming']);
+
+  const vessels = readJson(vesselsPath);
+  check(Array.isArray(vessels) && vessels.length > 0, `${vesselsPath}: must be a non-empty array`);
+  const vesselIds = Array.isArray(vessels) ? hasUniqueIds(vessels, vesselsPath) : new Set();
+
+  if (Array.isArray(vessels)) {
+    for (const vessel of vessels) {
+      const label = `${vesselsPath}:${vessel.id ?? '(no id)'}`;
+      check(/^[a-z0-9-]+$/.test(vessel.id ?? ''), `${label}: id must be kebab-case ascii`);
+      check(validKinds.has(vessel.kind), `${label}: invalid kind "${vessel.kind}"`);
+      check(Boolean(vessel.name), `${label}: missing name`);
+      check(Boolean(vessel.name_en), `${label}: missing name_en`);
+      check(Boolean(vessel.carrierLabel), `${label}: missing carrierLabel`);
+      check(Boolean(vessel.carrierLabel_en), `${label}: missing carrierLabel_en`);
+      check(
+        Boolean(vessel.heroImage) && publicAssetExists(vessel.heroImage),
+        `${label}: missing or invalid public heroImage ${vessel.heroImage}`,
+      );
+      check(
+        Array.isArray(vessel.specs) && vessel.specs.length > 0,
+        `${label}: specs must be a non-empty array`,
+      );
+      if (Array.isArray(vessel.specs)) {
+        hasUniqueIds(vessel.specs, `${label}.specs`);
+        for (const spec of vessel.specs) {
+          const specLabel = `${label}.specs:${spec.id ?? '(no id)'}`;
+          check(Boolean(spec.label), `${specLabel}: missing label`);
+          check(Boolean(spec.label_en), `${specLabel}: missing label_en`);
+          check(Boolean(spec.value), `${specLabel}: missing value`);
+        }
+      }
+    }
+  }
+
+  const expeditions = readJson(expeditionsPath);
+  check(
+    Array.isArray(expeditions) && expeditions.length > 0,
+    `${expeditionsPath}: must be a non-empty array`,
+  );
+  const expeditionIds = Array.isArray(expeditions)
+    ? hasUniqueIds(expeditions, expeditionsPath)
+    : new Set();
+
+  if (Array.isArray(expeditions)) {
+    for (const exp of expeditions) {
+      const label = `${expeditionsPath}:${exp.id ?? '(no id)'}`;
+      check(/^[a-z0-9-]+$/.test(exp.id ?? ''), `${label}: id must be kebab-case ascii`);
+      check(vesselIds.has(exp.vesselId), `${label}: unknown vesselId "${exp.vesselId}"`);
+      check(validStatuses.has(exp.status), `${label}: invalid status "${exp.status}"`);
+      check(isDateString(exp.startDate ?? ''), `${label}: invalid startDate`);
+      check(isDateString(exp.finaleDate ?? ''), `${label}: invalid finaleDate`);
+      if (isDateString(exp.startDate ?? '') && isDateString(exp.finaleDate ?? '')) {
+        check(
+          exp.finaleDate >= exp.startDate,
+          `${label}: finaleDate (${exp.finaleDate}) is before startDate (${exp.startDate})`,
+        );
+      }
+      check(
+        Number.isFinite(exp.plannedDays) && exp.plannedDays > 0,
+        `${label}: plannedDays must be > 0`,
+      );
+      if (exp.diaryPdf !== undefined) {
+        check(
+          Boolean(exp.diaryPdf?.url) && isHttpUrl(exp.diaryPdf.url),
+          `${label}: diaryPdf.url must be a valid http(s) URL`,
+        );
+      }
+    }
+  }
+
+  return { vesselIds, expeditionIds };
+}
+
+function validateStructuredData(expeditionIds) {
   const team = readJson('src/data/team.json');
   const boardings = readJson('src/data/boardings.json');
   const equipment = readJson('src/data/equipment.json');
@@ -304,6 +388,9 @@ function validateStructuredData() {
     check(/^[a-z0-9-]+$/.test(city.id), `${ctx}: id must be kebab-case ascii`);
     check(!orders.has(city.order), `${ctx}: duplicate order ${city.order}`);
     orders.add(city.order);
+    if (city.expedition !== undefined) {
+      check(expeditionIds.has(city.expedition), `${ctx}: unknown expedition "${city.expedition}"`);
+    }
     check(Number.isFinite(city.lng) && Number.isFinite(city.lat), `${ctx}: invalid coordinates`);
     if (city.event) {
       if (city.event.link) check(isHttpUrl(city.event.link), `${ctx}: event link is not a URL`);
@@ -594,7 +681,8 @@ function validateJournalCategories() {
 compareLocaleDictionaries();
 validateRouteMirrors();
 validateLiveVideos();
-const structured = validateStructuredData();
+const fleet = validateFleetRegistry();
+const structured = validateStructuredData(fleet.expeditionIds);
 validateJournals(structured);
 validateJournalCityOverrides(structured.routeCityIds);
 validateJournalCategories();

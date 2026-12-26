@@ -11,10 +11,12 @@ import solutionsData from '@/data/solutions.json';
 import techModulesData from '@/data/tech-modules.json';
 import { loadLocalizedStops } from '@/features/route-map/stops-loader';
 import deconstructDict from '@/i18n/deconstruct';
+import expeditionsDict from '@/i18n/expeditions';
 import type { Locale } from '@/i18n/index';
 import { localize } from '@/i18n/index';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { createDerivativeResolver, getPublicImageSize } from '@/lib/derivatives';
+import { getActiveExpedition, getAllVessels, getVesselById, localizeVessel } from '@/lib/fleet';
 
 // Curated module-to-stop links verified against src/content/stops/*.md and yuque-journals.json:
 // - local-ai -> shenzhen (offline vehicle master control)
@@ -34,8 +36,15 @@ const TECH_PROOF_STOP_ID: Record<string, string> = {
 
 const locale = (Astro.currentLocale ?? 'en') as Locale;
 const t = deconstructDict[locale];
+const expT = expeditionsDict[locale];
 
-const stops = await loadLocalizedStops(locale);
+const activeExpedition = getActiveExpedition();
+const allVessels = getAllVessels();
+const vessels = allVessels.map((vessel) => localizeVessel(vessel, locale));
+const activeVesselRaw = getVesselById(activeExpedition.vesselId) ?? allVessels[0];
+const activeVessel = localizeVessel(activeVesselRaw, locale);
+
+const stops = await loadLocalizedStops(locale, activeExpedition.id);
 const stopById = new Map(stops.map((stop) => [stop.id, stop]));
 
 const notesCollection = await getCollection('notes');
@@ -129,6 +138,11 @@ const courses = coursesData.map((course) => {
 <BaseLayout title={t['title']} description={t['description']}>
   <DeconstructContent
     client:idle
+    vessels={vessels}
+    activeVessel={activeVessel}
+    activeExpeditionId={activeExpedition.id}
+    archiveLinkLabel={expT['deconstruct.archiveLink']}
+    vesselSwitcherLabel={expT['vessel.switcherLabel']}
     techModules={techModules}
     equipment={equipment}
     companion={companion}

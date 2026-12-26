@@ -76,12 +76,20 @@ function pickRole(fm: { role?: string; role_en?: string }, requested: Locale): s
   return requested === 'en' && fm.role_en ? fm.role_en : fm.role;
 }
 
-export async function loadLocalizedStops(requestedLocale: Locale): Promise<Stop[]> {
-  const stopEntries = await getCollection('stops');
+export async function loadLocalizedStops(
+  requestedLocale: Locale,
+  expeditionId?: string,
+): Promise<Stop[]> {
+  const allStopEntries = await getCollection('stops');
+  const stopEntries = expeditionId
+    ? allStopEntries.filter(
+        (entry) => (entry.data.expedition ?? 'prometheus-2026') === expeditionId,
+      )
+    : allStopEntries;
   const peopleEntries = await getCollection('people-met');
 
   // Raw bodies for *.en.md siblings (excluded from collections) via import.meta.glob.
-  const enStopBodies = import.meta.glob('/src/content/stops/*.en.md', {
+  const enStopBodies = import.meta.glob('/src/content/stops/**/*.en.md', {
     query: '?raw',
     import: 'default',
     eager: true,
@@ -122,8 +130,11 @@ export async function loadLocalizedStops(requestedLocale: Locale): Promise<Stop[
     let bodyLocale: Locale = 'zh';
     let bodyMarkdown = entry.body ?? '';
     if (requestedLocale === 'en') {
-      const enPath = `/src/content/stops/${String(fm.order).padStart(2, '0')}-${fm.id}.en.md`;
-      const enRaw = enStopBodies[enPath];
+      const flatEnPath = `/src/content/stops/${String(fm.order).padStart(2, '0')}-${fm.id}.en.md`;
+      const siblingEnPath = entry.filePath
+        ? `/${entry.filePath.replace(/^\.\//, '').replace(/\.md$/, '.en.md')}`
+        : flatEnPath;
+      const enRaw = enStopBodies[siblingEnPath] ?? enStopBodies[flatEnPath];
       if (enRaw) {
         bodyLocale = 'en';
         bodyMarkdown = stripFrontmatter(enRaw);

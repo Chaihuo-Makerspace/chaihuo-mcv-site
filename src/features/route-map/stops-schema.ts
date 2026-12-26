@@ -6,6 +6,7 @@ const themeType = z.enum([SCENES[0], SCENES[1], SCENES[2], SCENES[3]]);
 
 export const stopFrontmatterSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
+  expedition: z.string().default('prometheus-2026'),
   order: z.number().int().nonnegative(),
   visited: z.boolean(),
   isOrigin: z.boolean().optional(),

@@ -30,6 +30,7 @@ const home: Record<Locale, Record<string, string>> = {
     'status.finaleStats':
       '{days} 天 · {km} 公里 · {count} 城 · {provinces} 省 · {workshops} 场工作坊',
     'status.downloadDiary': '下载完整车长日记',
+    'status.viewArchive': '查看首航归档',
 
     'route.title1': '连接技术的',
     'route.title2': '每一个经纬度',
@@ -147,6 +148,7 @@ const home: Record<Locale, Record<string, string>> = {
     'status.finaleStats':
       '{days} days · {km} km · {count} cities · {provinces} provinces · {workshops} workshops',
     'status.downloadDiary': "Download full captain's diary",
+    'status.viewArchive': 'View archive',
 
     'route.title1': 'Connecting technology',
     'route.title2': 'to every coordinate',

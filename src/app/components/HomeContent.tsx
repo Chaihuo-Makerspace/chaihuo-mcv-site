@@ -19,6 +19,7 @@ import { PROVINCE_VISITED } from '@/features/route-map/visited-provinces';
 import type { Locale } from '@/i18n/index';
 import { localePath } from '@/i18n/index';
 import type { CrewArchiveData } from '@/lib/crew-archive';
+import type { LocalizedExpedition } from '@/lib/fleet';
 import {
   buttonPress,
   defaultViewport,
@@ -27,6 +28,7 @@ import {
   springTransition,
   stagger,
 } from '../components/motion';
+import FleetArchiveBar from './FleetArchiveBar';
 import LiveVideos, { type LiveVideo } from './LiveVideos';
 import RoleTimeline from './RoleTimeline';
 
@@ -103,6 +105,9 @@ interface Props {
   partners?: PartnerItem[];
   videos?: LiveVideo[];
   equipment?: EquipmentCategory[];
+  expeditions?: LocalizedExpedition[];
+  activeExpeditionId?: string;
+  archiveBarLabels?: { label: string; liveLabel: string; archivedLabel: string };
   locale?: Locale;
   t: Record<string, string>;
 }
@@ -142,6 +147,9 @@ export default function HomeContent({
   partners = [],
   videos = [],
   equipment = [],
+  expeditions = [],
+  activeExpeditionId,
+  archiveBarLabels,
   locale = 'zh',
   t,
 }: Props) {
@@ -435,6 +443,14 @@ export default function HomeContent({
                     .replace('{workshops}', String(workshops))}
                 </span>
               </div>
+              {activeExpeditionId && (
+                <a
+                  href={localePath(`/expeditions/${activeExpeditionId}`, locale)}
+                  className="shrink-0 whitespace-nowrap rounded-full border border-white/25 px-3.5 py-2 lg:py-1.5 text-xs xl:text-sm font-medium text-white/85 hover:border-brand hover:text-brand transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface-dark"
+                >
+                  {t['status.viewArchive']}
+                </a>
+              )}
             </div>
           ) : (
             <div className="page-rail py-3.5 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm">
@@ -468,6 +484,17 @@ export default function HomeContent({
             </div>
           )}
         </div>
+
+        {expeditions.length > 0 && activeExpeditionId && archiveBarLabels && (
+          <FleetArchiveBar
+            expeditions={expeditions}
+            activeId={activeExpeditionId}
+            locale={locale}
+            label={archiveBarLabels.label}
+            liveLabel={archiveBarLabels.liveLabel}
+            archivedLabel={archiveBarLabels.archivedLabel}
+          />
+        )}
 
         <section className="bg-surface-card text-neutral-900 py-16 md:py-24">
           <div className="page-rail">

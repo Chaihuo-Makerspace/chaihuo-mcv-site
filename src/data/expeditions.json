@@ -1,0 +1,26 @@
+[
+  {
+    "id": "prometheus-2026",
+    "vesselId": "prometheus",
+    "status": "archived",
+    "isDefault": true,
+    "title": "2026 环中国首航",
+    "title_en": "2026 China Inaugural Tour",
+    "subtitle": "从深圳出发，走过 28 个省份、69 座城市，再回到深圳。",
+    "subtitle_en": "Departed Shenzhen, crossed 28 provinces and 69 cities, and returned home.",
+    "startDate": "2026-04-22",
+    "finaleDate": "2026-11-15",
+    "plannedDays": 207,
+    "actualRoadKm": 32712,
+    "workshops": 108,
+    "diaryPdf": {
+      "url": "https://files.seeedstudio.com/Chaihuo-Makerspace/MCV_Captains_Diary_Complete.pdf",
+      "stats": {
+        "volumes": 8,
+        "articles": 44,
+        "stops": 178,
+        "pages": 488
+      }
+    }
+  }
+]

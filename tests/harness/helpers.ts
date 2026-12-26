@@ -28,6 +28,8 @@ export const coreRoutes: HarnessRoute[] = [
 export const detailRoutes: HarnessRoute[] = [
   { path: '/journals/2026-04-30-liuzhou-sandu', name: 'journal-detail-zh', locale: 'zh' },
   { path: '/en/journals/2026-04-30-liuzhou-sandu', name: 'journal-detail-en', locale: 'en' },
+  { path: '/expeditions/prometheus-2026', name: 'expedition-archive-zh', locale: 'zh' },
+  { path: '/en/expeditions/prometheus-2026', name: 'expedition-archive-en', locale: 'en' },
 ];
 
 export const visualRoutes: HarnessRoute[] = [

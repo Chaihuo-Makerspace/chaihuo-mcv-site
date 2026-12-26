@@ -23,8 +23,10 @@ import {
   Truck,
 } from 'lucide-react';
 import { MotionConfig, motion } from 'motion/react';
+import { useState } from 'react';
 import type { Locale } from '@/i18n/index';
 import { localePath } from '@/i18n/index';
+import type { LocalizedVessel } from '@/lib/fleet';
 import { defaultViewport, fadeUp, springTransition, stagger } from './motion';
 
 // lucide-react's `Github` brand icon is deprecated (lucide-icons/lucide#670)
@@ -132,6 +134,11 @@ interface NoteEntry {
 }
 
 interface Props {
+  vessels: LocalizedVessel[];
+  activeVessel: LocalizedVessel;
+  activeExpeditionId: string;
+  archiveLinkLabel: string;
+  vesselSwitcherLabel: string;
   techModules: TechModule[];
   equipment: EquipmentCategory[];
   companion: CompanionInfo;
@@ -221,9 +228,68 @@ function SectionHeading({
   );
 }
 
+// ─── Vessel switcher (hidden when only one vessel exists) ───
+
+function VesselSwitcher({
+  vessels,
+  selectedId,
+  onSelect,
+  label,
+}: {
+  vessels: LocalizedVessel[];
+  selectedId: string;
+  onSelect: (id: string) => void;
+  label: string;
+}) {
+  if (vessels.length <= 1) return null;
+
+  return (
+    <div
+      role="tablist"
+      aria-label={label}
+      className="mb-8 flex flex-wrap items-center justify-center gap-2"
+    >
+      {vessels.map((vessel) => {
+        const selected = vessel.id === selectedId;
+        return (
+          <button
+            key={vessel.id}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            onClick={() => onSelect(vessel.id)}
+            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+              selected
+                ? 'border-neutral-900 bg-neutral-900 text-white'
+                : 'border-neutral-300 bg-surface-card text-neutral-700 hover:border-neutral-900 hover:text-neutral-900'
+            }`}
+          >
+            <span className={`font-mono ${selected ? 'text-brand' : 'text-brand-dark'}`}>
+              {vessel.unitCode}
+            </span>
+            <span aria-hidden="true" className={selected ? 'text-white/30' : 'text-neutral-300'}>
+              ·
+            </span>
+            <span>{vessel.carrierLabel}</span>
+            <span aria-hidden="true" className={selected ? 'text-white/30' : 'text-neutral-300'}>
+              ·
+            </span>
+            <span>{vessel.name}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 // ─── Component ───
 
 export default function DeconstructContent({
+  vessels,
+  activeVessel,
+  activeExpeditionId,
+  archiveLinkLabel,
+  vesselSwitcherLabel,
   techModules,
   equipment,
   companion,
@@ -234,12 +300,23 @@ export default function DeconstructContent({
   locale = 'zh',
   t,
 }: Props) {
+  const [selectedVesselId, setSelectedVesselId] = useState(activeVessel.id);
+  const displayedVessel = vessels.find((vessel) => vessel.id === selectedVesselId) ?? activeVessel;
+  const isActiveVessel = displayedVessel.id === activeVessel.id;
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-surface">
         {/* ═══════ 1. HERO — 理念 + 整车技术图 ═══════ */}
         <section className="pt-28 md:pt-32 pb-12 md:pb-14">
           <div className="page-rail">
+            <VesselSwitcher
+              vessels={vessels}
+              selectedId={displayedVessel.id}
+              onSelect={setSelectedVesselId}
+              label={vesselSwitcherLabel}
+            />
+
             <motion.div
               className="text-center mb-12"
               variants={stagger(0.2)}
@@ -256,20 +333,44 @@ export default function DeconstructContent({
               >
                 {t['hero.subtitle']}
               </motion.p>
+              <motion.div
+                className="mb-4 flex flex-wrap items-center justify-center gap-2.5"
+                variants={fadeUp}
+                transition={springTransition}
+              >
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-300 bg-surface-card px-3 py-1 text-xs font-medium text-neutral-700">
+                  <span className="font-mono text-brand-dark">{displayedVessel.unitCode}</span>
+                  <span className="text-neutral-300" aria-hidden="true">
+                    ·
+                  </span>
+                  <span>{displayedVessel.carrierLabel}</span>
+                </span>
+              </motion.div>
               <motion.h1
                 className="text-4xl md:text-5xl font-bold tracking-tight text-neutral-900 mb-4"
                 variants={fadeUp}
                 transition={springTransition}
               >
-                {t['hero.title']}
+                {displayedVessel.name}
               </motion.h1>
               <motion.p
                 className="text-lg text-neutral-500 max-w-xl mx-auto"
                 variants={fadeUp}
                 transition={springTransition}
               >
-                {t['hero.body']}
+                {isActiveVessel ? t['hero.body'] : displayedVessel.tagline}
               </motion.p>
+              {isActiveVessel && activeExpeditionId && (
+                <motion.div className="mt-5" variants={fadeUp} transition={springTransition}>
+                  <a
+                    href={localePath(`/expeditions/${activeExpeditionId}`, locale)}
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-600 hover:text-neutral-900 underline decoration-neutral-300 underline-offset-4 hover:decoration-brand transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded"
+                  >
+                    <span>{archiveLinkLabel}</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                </motion.div>
+              )}
             </motion.div>
 
             {/* 整车技术全景图 */}
@@ -282,8 +383,8 @@ export default function DeconstructContent({
               transition={springTransition}
             >
               <img
-                src="/deconstruct/vehicle-tech-map.webp"
-                alt={t['hero.imageAlt']}
+                src={displayedVessel.heroImage}
+                alt={displayedVessel.heroImageAlt}
                 className="w-full h-auto"
                 loading="lazy"
                 width={2000}
@@ -299,16 +400,9 @@ export default function DeconstructContent({
               whileInView="visible"
               viewport={defaultViewport}
             >
-              {[
-                { label: t['specs.range'], value: '430 km' },
-                { label: t['specs.height'], value: '2.5 m' },
-                { label: t['specs.battery'], value: '3 kWh' },
-                { label: t['specs.compute'], value: '275 TOPS' },
-                { label: t['specs.comms'], value: '5G · WiFi · LoRa' },
-                { label: t['specs.fab'], value: t['specs.fabValue'] },
-              ].map((spec) => (
+              {displayedVessel.specs.map((spec) => (
                 <motion.div
-                  key={spec.label}
+                  key={spec.id}
                   variants={fadeUp}
                   transition={springTransition}
                   className="bg-surface-card rounded-lg px-2 py-4 text-center shadow-sm"

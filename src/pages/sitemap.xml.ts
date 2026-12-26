@@ -1,5 +1,6 @@
 import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
+import { getPublicExpeditions } from '@/lib/fleet';
 
 export const prerender = true;
 
@@ -30,8 +31,10 @@ export const GET: APIRoute = async ({ site }) => {
       return path;
     });
 
+  const expeditionPaths = getPublicExpeditions().map((exp) => `/expeditions/${exp.id}/`);
+
   const toEn = (p: string) => (p === '/' ? '/en/' : `/en${p}`);
-  const zhPaths = [...STATIC_PATHS, ...journalPaths].sort();
+  const zhPaths = [...STATIC_PATHS, ...expeditionPaths, ...journalPaths].sort();
 
   const urls = zhPaths
     .flatMap((zh) => {

@@ -130,7 +130,7 @@ const heroes = defineCollection({
 const stops = defineCollection({
   loader: glob({
     base: './src/content/stops',
-    pattern: ['*.md', '!_*.md', '!*.en.md'],
+    pattern: ['**/*.md', '!**/_*.md', '!**/*.en.md'],
   }),
   schema: stopFrontmatterSchema,
 });

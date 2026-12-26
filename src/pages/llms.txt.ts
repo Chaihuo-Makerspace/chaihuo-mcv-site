@@ -2,12 +2,14 @@ import type { APIRoute } from 'astro';
 import { loadLocalizedStops } from '@/features/route-map/stops-loader';
 import about from '@/i18n/about';
 import deconstruct from '@/i18n/deconstruct';
+import expeditionsDict from '@/i18n/expeditions';
 import guide from '@/i18n/guide';
 import home from '@/i18n/home';
 import journalsDict from '@/i18n/journals';
 import live from '@/i18n/live';
 import route from '@/i18n/route';
 import ui from '@/i18n/ui';
+import { getPublicExpeditions, localizeExpedition } from '@/lib/fleet';
 import { getAllJournals, localizeJournal } from '@/lib/journals';
 
 export const prerender = true;
@@ -31,6 +33,14 @@ export const GET: APIRoute = async ({ site }) => {
       ['/live/', live[l].title, live[l].description],
       ['/guide/', guide[l].title, guide[l].description],
       ['/about/', about[l].title, about[l].description],
+      ...getPublicExpeditions().map((exp) => {
+        const loc = localizeExpedition(exp, l);
+        return [
+          `/expeditions/${exp.id}/`,
+          `${loc.title} · ${expeditionsDict[l]['meta.titleSuffix']}`,
+          loc.subtitle,
+        ];
+      }),
     ].map(([p, title, desc]) => `- [${title}](${origin}${prefix}${p}): ${desc}`);
 
   const cities = (stops: typeof zhStops) =>
