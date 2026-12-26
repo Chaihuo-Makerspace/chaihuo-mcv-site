@@ -326,6 +326,7 @@ export default function LiveVideos({ locale = 'zh', t, videos }: LiveVideosProps
                               {formatDate(video.date, locale)}
                             </span>
                             <span
+                              title={video.title}
                               className={`mt-1 block line-clamp-2 text-sm leading-snug ${
                                 selected ? 'font-medium text-neutral-900' : 'text-neutral-800'
                               }`}

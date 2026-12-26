@@ -656,7 +656,7 @@ export default function DeconstructContent({
               {notes.map((note) => (
                 <motion.div
                   key={note.title}
-                  className="bg-surface-card rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200"
+                  className="flex flex-col bg-surface-card rounded-xl overflow-hidden shadow-sm hover:shadow-md transition-shadow duration-200"
                   variants={fadeUp}
                   transition={springTransition}
                 >
@@ -664,7 +664,7 @@ export default function DeconstructContent({
                     href={note.yuqueUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group block cursor-pointer"
+                    className="group flex flex-1 flex-col cursor-pointer"
                   >
                     <div className="aspect-[16/10] overflow-hidden">
                       <img
@@ -676,16 +676,22 @@ export default function DeconstructContent({
                         className="w-full h-full object-cover"
                       />
                     </div>
-                    <div className="p-4">
-                      <h4 className="text-sm font-semibold text-neutral-900 mb-1.5 line-clamp-1 group-hover:text-brand transition-colors duration-200">
+                    <div className="flex flex-1 flex-col p-4">
+                      <h4
+                        title={note.title}
+                        className="text-sm font-semibold text-neutral-900 mb-1.5 line-clamp-2 leading-snug group-hover:text-brand transition-colors duration-200"
+                      >
                         {note.title}
                       </h4>
                       {note.description && (
-                        <p className="text-xs text-neutral-700 leading-relaxed line-clamp-2 mb-3">
+                        <p
+                          title={note.description}
+                          className="text-xs text-neutral-700 leading-relaxed line-clamp-2"
+                        >
                           {note.description}
                         </p>
                       )}
-                      <div className="flex items-center justify-between gap-2">
+                      <div className="mt-auto pt-3 flex items-center justify-between gap-2">
                         <time className="text-xs text-neutral-500 font-mono shrink-0">
                           {note.date}
                         </time>

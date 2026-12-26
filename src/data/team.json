@@ -7,7 +7,11 @@
     "role_en": "Team Lead",
     "bio": "柴火创客空间资深成员，负责基地车整体资源协调与团队支持。",
     "bio_en": "Senior member of Chaihuo Makerspace, responsible for overall resource coordination and team support.",
-    "image": "/people/teacher-feng.jpg"
+    "contribution": "从深圳出发，带队走到哈密。沿途给学生和老师开氛围编程工作坊，写下 60 篇日记。",
+    "contribution_en": "Led the team from Shenzhen to Hami, ran vibe-coding workshops for students and teachers along the way, and wrote 60 journals.",
+    "contributionSource": "vdfge1se6yhfri45",
+    "image": "/people/teacher-feng.jpg",
+    "focus": { "x": 0.16, "y": 0.45, "h": 0.5 }
   },
   {
     "id": "zhipeng",
@@ -17,7 +21,11 @@
     "role_en": "Tech Lead",
     "bio": "全栈工程师，负责边缘计算系统规划与部署。",
     "bio_en": "Full-stack engineer, responsible for edge computing system design and deployment.",
-    "image": "/people/spencer.jpg"
+    "contribution": "在柳州的香葱地里装好土壤墒情仪，教会当地老师读取数据，又在田头给农民讲传感器能做什么。",
+    "contribution_en": "Set up a soil-moisture sensor in a Liuzhou scallion field, showed a local teacher how to read it, and explained sensors to farmers on the spot.",
+    "contributionSource": "gzlp7usk115m7dns",
+    "image": "/people/spencer.jpg",
+    "focus": { "x": 0.435, "y": 0.63, "h": 0.8 }
   },
   {
     "id": "haonan",
@@ -27,7 +35,11 @@
     "role_en": "Media Lead",
     "bio": "内容记录与传播支持，负责用影像和文字记录基地车沿途的故事与现场。",
     "bio_en": "Content and communications support, documenting the MCV's journey and on-site stories through visuals and writing.",
-    "image": "/people/haonan.jpg"
+    "contribution": "以志愿者身份加入。在拉萨给两百多名学生讲了一上午，后来又草拟了整个新疆段的路线。",
+    "contribution_en": "Joined as a volunteer, spent a whole morning presenting to 200-plus students in Lhasa, and drafted the route through Xinjiang.",
+    "contributionSource": "oqaxbqur8t86ihis",
+    "image": "/people/haonan.jpg",
+    "focus": { "x": 0.48, "y": 0.58, "h": 0.38 }
   },
   {
     "id": "kuang-zhonglun",
@@ -37,7 +49,11 @@
     "role_en": "Tech Lead",
     "bio": "负责基地车技术系统的搭建与运维，为沿途创作提供稳定的技术支撑。",
     "bio_en": "Responsible for building and maintaining the MCV's technical systems, providing reliable support for on-site creation.",
-    "image": "/people/kuang-zhonglun.jpeg"
+    "contribution": "在乌尔禾中学把复杂的技术讲得浅显易懂，后来成了基地车的主力讲解员。",
+    "contribution_en": "Made complex technology easy to follow at Wuerhe Middle School and became the vehicle's main presenter.",
+    "contributionSource": "vdfge1se6yhfri45",
+    "image": "/people/kuang-zhonglun.jpeg",
+    "focus": { "x": 0.43, "y": 0.565, "h": 0.2 }
   },
   {
     "id": "ray",
@@ -46,7 +62,8 @@
     "role_en": "Media Lead",
     "bio": "摄影师与内容创作者，用镜头记录基地车沿途的故事与人文。",
     "bio_en": "Photographer and content creator, documenting stories and culture along the journey.",
-    "image": "/people/ray-pipi.jpg"
+    "image": "/people/ray-pipi.jpg",
+    "focus": { "x": 0.5, "y": 0.24, "h": 0.55 }
   },
   {
     "id": "xiaomei",
@@ -56,7 +73,11 @@
     "role_en": "Media Lead",
     "bio": "内容创作者与传播策划，负责用影像、文字和社媒记录基地车的现场故事与创作瞬间。",
     "bio_en": "Content creator and communications planner, documenting the MCV's on-site stories and creative moments through visuals, writing, and social media.",
-    "image": "/people/xiaomei.jpg"
+    "contribution": "基地车在乡间陷进泥地时，用镜头录下大家自救的过程；到了南宁，又一起接待陆续到场的来访者。",
+    "contribution_en": "Filmed the crew digging the vehicle out when it got stuck in mud, then helped welcome visitors in Nanning.",
+    "contributionSource": "xlhvekiyqxokfmvm",
+    "image": "/people/xiaomei.jpg",
+    "focus": { "x": 0.49, "y": 0.46, "h": 0.45 }
   },
   {
     "id": "bianca",
@@ -66,7 +87,11 @@
     "role_en": "Media Lead",
     "bio": "内容创作者，用影像与文字记录基地车一路的故事与创作现场。",
     "bio_en": "Content creator documenting the MCV's journey and creative moments through visuals and writing.",
-    "image": "/people/bianca.jpg"
+    "contribution": "为车上的教具设计并打印固定件，还设计了一套 CNC 抽屉，在雅安装上了车。",
+    "contribution_en": "Designed and 3D-printed mounts for the teaching kits, plus a set of CNC-cut drawers fitted to the vehicle in Ya'an.",
+    "contributionSource": "pdddwzqmaxzhhkcs",
+    "image": "/people/bianca.jpg",
+    "focus": { "x": 0.56, "y": 0.36, "h": 0.62 }
   },
   {
     "id": "ma-zhile",
@@ -76,7 +101,11 @@
     "role_en": "Tech Lead",
     "bio": "负责基地车技术系统的搭建与运维，为沿途创作提供稳定的技术支撑。",
     "bio_en": "Responsible for building and maintaining the MCV's technical systems, providing reliable support for on-site creation.",
-    "image": "/people/ma-zhile.webp"
+    "contribution": "工作刚满一年，就在兰州理工大学独立讲解机械臂和 AI 相机，听众是只小两三岁的学弟学妹。",
+    "contribution_en": "One year into the job, presented the robotic arm and AI cameras at Lanzhou University of Technology to students only a few years younger.",
+    "contributionSource": "smkksd6hgzy6m9zv",
+    "image": "/people/ma-zhile.webp",
+    "focus": { "x": 0.46, "y": 0.47, "h": 0.75 }
   },
   {
     "id": "he-zhiwei",
@@ -86,7 +115,11 @@
     "role_en": "Tech Lead",
     "bio": "负责基地车技术系统的搭建与运维，为沿途创作提供稳定的技术支撑。",
     "bio_en": "Responsible for building and maintaining the MCV's technical systems, providing reliable support for on-site creation.",
-    "image": "/people/he-zhiwei.jpg"
+    "contribution": "提议给车装上“第三只眼”，自己设计支架、用车载打印机做出来，再爬上车顶装好，让它自动拍下沿途风景。",
+    "contribution_en": "Proposed a rooftop \"third eye\", then designed the bracket, printed it on board and climbed up to fit it, so the vehicle could photograph the road by itself.",
+    "contributionSource": "agml3nor7ee17cdz",
+    "image": "/people/he-zhiwei.jpg",
+    "focus": { "x": 0.4, "y": 0.46, "h": 0.32 }
   },
   {
     "id": "zhou-yantong",
@@ -96,7 +129,8 @@
     "role_en": "Media Lead",
     "bio": "内容记录与传播支持，负责用影像和文字记录基地车沿途的故事与现场。",
     "bio_en": "Content and communications support, documenting the MCV's journey and on-site stories through visuals and writing.",
-    "image": "/people/zhou-yantong.webp"
+    "image": "/people/zhou-yantong.webp",
+    "focus": { "x": 0.34, "y": 0.34, "h": 0.62 }
   },
   {
     "id": "qu-jialu",
@@ -106,7 +140,11 @@
     "role_en": "Media Lead",
     "bio": "内容记录与传播支持，负责用影像和文字记录基地车沿途的故事与现场。",
     "bio_en": "Content and communications support, documenting the MCV's journey and on-site stories through visuals and writing.",
-    "image": "/people/qu-jialu.png"
+    "contribution": "从榆林一路记录到呼和浩特，也在内蒙古科技馆守着基地车，和队友一起接待公众。",
+    "contribution_en": "Documented the road from Yulin to Hohhot, and helped host the public at the vehicle in the Inner Mongolia museum.",
+    "contributionSource": "lr3zyg226loebllv",
+    "image": "/people/qu-jialu.png",
+    "focus": { "x": 0.47, "y": 0.27, "h": 0.4 }
   },
   {
     "id": "ye-yu",
@@ -116,7 +154,11 @@
     "role_en": "Team Lead",
     "bio": "柴火创客空间总经理，负责基地车整体资源协调与团队支持。",
     "bio_en": "General Manager of Chaihuo Makerspace, responsible for overall resource coordination and team support.",
-    "image": "/people/ye-yu.webp"
+    "contribution": "两次担任领队，写下 52 篇日记。在内蒙古科技馆，教科普辅导员和骨干教师用自然语言写程序。",
+    "contribution_en": "Led the team twice and wrote 52 journals. Taught science educators and teachers at the Inner Mongolia museum to code in plain language.",
+    "contributionSource": "lr3zyg226loebllv",
+    "image": "/people/ye-yu.webp",
+    "focus": { "x": 0.27, "y": 0.58, "h": 0.4 }
   },
   {
     "id": "huang-xia",
@@ -126,7 +168,11 @@
     "role_en": "Team Lead",
     "bio": "负责基地车整体资源协调、行程统筹与团队支持。",
     "bio_en": "Responsible for the MCV's overall resource coordination, journey planning, and team support.",
-    "image": "/people/huang-xia.webp"
+    "contribution": "带队从哈尔滨走到上海，写下 41 篇日记。让队里每个人都站上讲台，学会讲课。",
+    "contribution_en": "Led the team from Harbin to Shanghai, wrote 41 journals, and got everyone on the crew teaching.",
+    "contributionSource": "appg91gft8gs0qqy",
+    "image": "/people/huang-xia.webp",
+    "focus": { "x": 0.475, "y": 0.36, "h": 0.42 }
   },
   {
     "id": "yang-huakai",
@@ -136,7 +182,11 @@
     "role_en": "Scenario Lead",
     "bio": "负责和用户沟通，了解场景需求，共创解决方案。",
     "bio_en": "Responsible for communicating with users, understanding their scenario needs, and co-creating solutions.",
-    "image": "/people/yang-huakai.webp"
+    "contribution": "在哈密高新产投，向当地科技企业孵化器的来访者介绍矽递科技，一起讨论交流。",
+    "contribution_en": "Introduced Seeed Studio to visitors from a local tech incubator in Hami and joined the discussion.",
+    "contributionSource": "br5t6inkplggzqbe",
+    "image": "/people/yang-huakai.webp",
+    "focus": { "x": 0.51, "y": 0.4, "h": 0.22 }
   },
   {
     "id": "cui-ming",
@@ -146,7 +196,11 @@
     "role_en": "Scenario Lead",
     "bio": "负责和用户沟通，了解场景需求，共创解决方案。",
     "bio_en": "Responsible for communicating with users, understanding their scenario needs, and co-creating solutions.",
-    "image": "/people/cui-ming.webp"
+    "contribution": "做过五六年农资。在宁夏的压砂瓜地，和种瓜大哥从种子化肥聊到真实的种植难题。",
+    "contribution_en": "Drew on years in the farm-supply trade to talk seeds, fertiliser and real growing problems with a melon farmer in Ningxia.",
+    "contributionSource": "nrs33tdun6owapv1",
+    "image": "/people/cui-ming.webp",
+    "focus": { "x": 0.76, "y": 0.22, "h": 0.42 }
   },
   {
     "id": "ye-kaiwei",
@@ -156,7 +210,8 @@
     "role_en": "Scenario Lead",
     "bio": "负责和用户沟通，了解场景需求，共创解决方案。",
     "bio_en": "Responsible for communicating with users, understanding their scenario needs, and co-creating solutions.",
-    "image": "/people/ye-kaiwei.jpg"
+    "image": "/people/ye-kaiwei.jpg",
+    "focus": { "x": 0.25, "y": 0.33, "h": 0.24 }
   },
   {
     "id": "zibo-chen",
@@ -166,7 +221,11 @@
     "role_en": "Tech Lead",
     "bio": "负责基地车技术系统的搭建与运维，为沿途创作提供稳定的技术支撑。",
     "bio_en": "Responsible for building and maintaining the MCV's technical systems, providing reliable support for on-site creation.",
-    "image": "/people/zibo-chen.webp"
+    "contribution": "在内蒙古的羊场参与测试 AI 相机数羊；为了第二天的展示，把机械臂从深夜调到凌晨五点。",
+    "contribution_en": "Helped test AI sheep-counting on an Inner Mongolia farm, and once tuned the robotic arm until 5 a.m. for the next day's demo.",
+    "contributionSource": "puciod2gnv5sivfq",
+    "image": "/people/zibo-chen.webp",
+    "focus": { "x": 0.585, "y": 0.17, "h": 0.2 }
   },
   {
     "id": "li-dayu",
@@ -176,7 +235,11 @@
     "role_en": "Tech Lead",
     "bio": "负责基地车技术系统的搭建与运维，为沿途创作提供稳定的技术支撑。",
     "bio_en": "Responsible for building and maintaining the MCV's technical systems, providing reliable support for on-site creation.",
-    "image": "/people/li-dayu.webp"
+    "contribution": "在吉林农业大学，和师生一起探讨怎么用带视觉的机械臂识别和处理虫害。",
+    "contribution_en": "Explored with Jilin Agricultural University researchers how a vision-equipped arm could spot and treat crop pests.",
+    "contributionSource": "oq3tbcaik5q2qvt8",
+    "image": "/people/li-dayu.webp",
+    "focus": { "x": 0.49, "y": 0.4, "h": 0.8 }
   },
   {
     "id": "gai-tianyao",
@@ -186,7 +249,8 @@
     "role_en": "Media Lead",
     "bio": "内容创作者与传播策划，负责用影像、文字和社媒记录基地车的现场故事与创作瞬间。",
     "bio_en": "Content creator and communications planner, documenting the MCV's on-site stories and creative moments through visuals, writing, and social media.",
-    "image": "/people/gai-tianyao.webp"
+    "image": "/people/gai-tianyao.webp",
+    "focus": { "x": 0.42, "y": 0.31, "h": 0.2 }
   },
   {
     "id": "wei-xiaobo",
@@ -196,7 +260,11 @@
     "role_en": "Media Lead",
     "bio": "内容创作者与传播策划，负责用影像、文字和社媒记录基地车的现场故事与创作瞬间。",
     "bio_en": "Content creator and communications planner, documenting the MCV's on-site stories and creative moments through visuals, writing, and social media.",
-    "image": "/people/wei-xiaobo.webp"
+    "contribution": "平时负责拍摄，在开封高中走上讲台，主讲了三场工作坊里的两场。",
+    "contribution_en": "Usually behind the camera, stepped up at Kaifeng High School to teach two of its three workshops.",
+    "contributionSource": "appg91gft8gs0qqy",
+    "image": "/people/wei-xiaobo.webp",
+    "focus": { "x": 0.56, "y": 0.29, "h": 0.4 }
   },
   {
     "id": "liu-yu",
@@ -206,7 +274,8 @@
     "role_en": "Scenario Lead",
     "bio": "负责和用户沟通，了解场景需求，共创解决方案。",
     "bio_en": "Responsible for communicating with users, understanding their scenario needs, and co-creating solutions.",
-    "image": "/people/liu-yu.webp"
+    "image": "/people/liu-yu.webp",
+    "focus": { "x": 0.67, "y": 0.42, "h": 0.42 }
   },
   {
     "id": "jin-dongxu",
@@ -216,7 +285,11 @@
     "role_en": "Tech Lead",
     "bio": "负责基地车技术系统的搭建与运维，为沿途创作提供稳定的技术支撑。",
     "bio_en": "Responsible for building and maintaining the MCV's technical systems, providing reliable support for on-site creation.",
-    "image": "/people/jin-dongxu.webp"
+    "contribution": "还在读研究生。在开封高中主讲工作坊，带学生跑通从对话写程序到烧录进硬件的全过程。",
+    "contribution_en": "Still a graduate student, taught a Kaifeng High School workshop that took students from prompt to working hardware.",
+    "contributionSource": "appg91gft8gs0qqy",
+    "image": "/people/jin-dongxu.webp",
+    "focus": { "x": 0.39, "y": 0.29, "h": 0.34 }
   },
   {
     "id": "li-shiwen",
@@ -226,7 +299,11 @@
     "role_en": "Tech Lead",
     "bio": "负责基地车技术系统的搭建与运维，为沿途创作提供稳定的技术支撑。",
     "bio_en": "Responsible for building and maintaining the MCV's technical systems, providing reliable support for on-site creation.",
-    "image": "/people/li-shiwen.webp"
+    "contribution": "在杭州主持工作坊，带大家用一块开发板做出会感应倾斜、光线和吹气的掌机游戏。",
+    "contribution_en": "Ran a Hangzhou workshop where people built handheld games that respond to tilt, light and breath.",
+    "contributionSource": "fkd7egqif1d1yywf",
+    "image": "/people/li-shiwen.webp",
+    "focus": { "x": 0.47, "y": 0.32, "h": 0.7 }
   },
   {
     "id": "pan-shi",
@@ -236,7 +313,11 @@
     "role_en": "Tech Lead",
     "bio": "负责基地车技术系统的搭建与运维，为沿途创作提供稳定的技术支撑。",
     "bio_en": "Responsible for building and maintaining the MCV's technical systems, providing reliable support for on-site creation.",
-    "image": "/people/pan-shi.webp"
+    "contribution": "在杭州，为影石黑客松的选手讲解硬件怎么用，帮助他们做赛前准备。",
+    "contribution_en": "Briefed Insta360 hackathon contestants on the hardware in Hangzhou before the event.",
+    "contributionSource": "wccvytugkcmmu09b",
+    "image": "/people/pan-shi.webp",
+    "focus": { "x": 0.55, "y": 0.27, "h": 0.4 }
   },
   {
     "id": "ge-zihan",
@@ -246,7 +327,11 @@
     "role_en": "Tech Lead",
     "bio": "负责基地车技术系统的搭建与运维，为沿途创作提供稳定的技术支撑。",
     "bio_en": "Responsible for building and maintaining the MCV's technical systems, providing reliable support for on-site creation.",
-    "image": "/people/ge-zihan.webp"
+    "contribution": "在天津先来参加工作坊，接着当起助教，给内蒙古来的伙伴讲硬件，后来索性上了车。",
+    "contribution_en": "Came to the Tianjin workshops as a participant, became a teaching assistant, and later joined the crew.",
+    "contributionSource": "pmyq7uqkbpkameus",
+    "image": "/people/ge-zihan.webp",
+    "focus": { "x": 0.47, "y": 0.33, "h": 0.65 }
   },
   {
     "id": "hu-hui-zhong",
@@ -256,7 +341,11 @@
     "role_en": "Tech Lead",
     "bio": "负责基地车技术系统的搭建与运维，为沿途创作提供稳定的技术支撑。",
     "bio_en": "Responsible for building and maintaining the MCV's technical systems, providing reliable support for on-site creation.",
-    "image": "/people/hu-hui-zhong.webp"
+    "contribution": "从上海到南昌，一场场给师生讲解整车方案。在闵行中学，从一道微积分问题讲到车载算力。",
+    "contribution_en": "Presented the full vehicle to students from Shanghai to Nanchang, once turning a calculus question into a talk on edge computing.",
+    "contributionSource": "eaylwuu6czo2toxo",
+    "image": "/people/hu-hui-zhong.webp",
+    "focus": { "x": 0.46, "y": 0.42, "h": 0.65 }
   },
   {
     "id": "guan-nai-ying",
@@ -266,7 +355,11 @@
     "role_en": "Team Lead",
     "bio": "负责基地车整体资源协调、行程统筹与团队支持。",
     "bio_en": "Responsible for the MCV's overall resource coordination, journey planning, and team support.",
-    "image": "/people/guan-nai-ying.webp"
+    "contribution": "带队从无锡走到南昌，写下 11 篇日记。在吉安的教室里带学生用 AI 写程序。",
+    "contribution_en": "Led the team from Wuxi to Nanchang, wrote 11 journals, and taught students in Ji'an to code with AI.",
+    "contributionSource": "qcw3q5di11imvihz",
+    "image": "/people/guan-nai-ying.webp",
+    "focus": { "x": 0.55, "y": 0.55, "h": 0.6 }
   },
   {
     "id": "li-shuijiao",
@@ -276,7 +369,11 @@
     "role_en": "Media Lead",
     "bio": "内容创作者与传播策划，负责用影像、文字和社媒记录基地车的现场故事与创作瞬间；有机器人开发背景，也兼顾技术现场的记录与讲解。",
     "bio_en": "Content creator and communications planner, documenting the MCV's on-site stories and creative moments through visuals, writing, and social media; also covers technical demos with a robotics development background.",
-    "image": "/people/li-shuijiao.webp"
+    "contribution": "在上海主讲机械臂工作坊，带零基础的参与者训练出抓取模型；也把基地车的故事讲给上海纽约大学的师生。",
+    "contribution_en": "Taught a robotic-arm workshop in Shanghai where beginners trained a grasping model, and shared the journey at NYU Shanghai.",
+    "contributionSource": "og8evgqm9pkq0vag",
+    "image": "/people/li-shuijiao.webp",
+    "focus": { "x": 0.5, "y": 0.38, "h": 0.62 }
   },
   {
     "id": "zhang-anqi",
@@ -286,7 +383,11 @@
     "role_en": "Team Lead",
     "bio": "负责基地车整体资源协调、行程统筹与团队支持。",
     "bio_en": "Responsible for the MCV's overall resource coordination, journey planning, and team support.",
-    "image": "/people/zhang-anqi.webp"
+    "contribution": "带队走完最后一程，写下 12 篇日记。在南昌，带软件工程的学生做出各自的 AI 小游戏。",
+    "contribution_en": "Led the final leg, wrote 12 journals, and helped software students in Nanchang each build an AI-coded game.",
+    "contributionSource": "qcw3q5di11imvihz",
+    "image": "/people/zhang-anqi.webp",
+    "focus": { "x": 0.43, "y": 0.37, "h": 0.55 }
   },
   {
     "id": "chen-ruoyu",
@@ -296,7 +397,11 @@
     "role_en": "Tech Lead",
     "bio": "负责基地车技术系统的搭建与运维，为沿途创作提供稳定的技术支撑。",
     "bio_en": "Responsible for building and maintaining the MCV's technical systems, providing reliable support for on-site creation.",
-    "image": "/people/chen-ruoyu.webp"
+    "contribution": "在恩施高中，工作坊结束后仍留在车旁，一对一帮学生把自己的作品做完。",
+    "contribution_en": "Stayed by the vehicle after the workshop at Enshi High School to help students one-on-one with their projects.",
+    "contributionSource": "kb1oorfow746paeu",
+    "image": "/people/chen-ruoyu.webp",
+    "focus": { "x": 0.36, "y": 0.42, "h": 0.42 }
   },
   {
     "id": "lin-xi",
@@ -306,7 +411,11 @@
     "role_en": "Media Lead",
     "bio": "内容记录与传播支持，负责用影像和文字记录基地车沿途的故事与现场。",
     "bio_en": "Content and communications support, documenting the MCV's journey and on-site stories through visuals and writing.",
-    "image": "/people/lin-xi.webp"
+    "contribution": "从福州记录到深圳终点。在吉安的课堂上，拍下学生们做出来的 AI 编程作品。",
+    "contribution_en": "Documented the road from Fuzhou to the finish in Shenzhen, including the AI projects students made in Ji'an.",
+    "contributionSource": "qcw3q5di11imvihz",
+    "image": "/people/lin-xi.webp",
+    "focus": { "x": 0.5, "y": 0.34, "h": 0.48 }
   },
   {
     "id": "qie-xi",
@@ -316,6 +425,10 @@
     "role_en": "Scenario Lead",
     "bio": "负责和用户沟通，了解场景需求，共创解决方案。",
     "bio_en": "Responsible for communicating with users, understanding their scenario needs, and co-creating solutions.",
-    "image": "/people/qie-xi.webp"
+    "contribution": "队伍在长沙缺司机时，从成都飞来支援。到了广州，又安排寄来一台机械臂，让华南农大的学生上手学习。",
+    "contribution_en": "Flew in from Chengdu when the team ran short of drivers in Changsha, then arranged a robotic arm for students in Guangzhou to learn on.",
+    "contributionSource": "mdkgdkdx45s16h2l",
+    "image": "/people/qie-xi.webp",
+    "focus": { "x": 0.69, "y": 0.5, "h": 0.45 }
   }
 ]

@@ -60,7 +60,7 @@ function parseEventDate(raw: string | undefined): string | null {
 
 // Stops without an event date get one interpolated between the nearest dated
 // neighbors by route order — good enough for band positioning, never shown to users.
-function resolveDates(stops: Stop[]): (string | null)[] {
+export function resolveDates(stops: Stop[]): (string | null)[] {
   const dates = stops.map((s) => parseEventDate(s.event?.date));
   const datedIdx = dates.map((d, i) => (d ? i : -1)).filter((i) => i >= 0);
   if (datedIdx.length === 0) return dates;

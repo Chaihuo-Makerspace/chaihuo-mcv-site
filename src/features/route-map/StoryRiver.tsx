@@ -170,7 +170,10 @@ export default function StoryRiver({ journals, cities, selectedId, onSelect, t, 
                     />
                   )}
                 </div>
-                <p className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-neutral-700 group-hover:text-neutral-900">
+                <p
+                  title={j.title}
+                  className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-neutral-700 group-hover:text-neutral-900"
+                >
                   {j.title}
                 </p>
               </CardTag>

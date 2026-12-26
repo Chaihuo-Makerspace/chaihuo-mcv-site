@@ -17,6 +17,7 @@ import home from '@/i18n/home';
 import type { Locale } from '@/i18n/index';
 import { localize } from '@/i18n/index';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import { buildCrewArchive } from '@/lib/crew-archive';
 import { createDerivativeResolver } from '@/lib/derivatives';
 import { withAvatarDerivatives } from '@/lib/people';
 
@@ -113,7 +114,6 @@ const segments = withAvatarDerivatives(
         crewId: member.id,
         name: locale === 'en' ? member.name_en || member.name : member.name,
         image: member.image,
-        bio: locale === 'en' ? member.bio_en || member.bio || '' : member.bio || '',
         startDate: b.boardedAt.date,
         endDate: b.disembarkedAt?.date ?? null,
         handoffName: memberDisplayName(handoffToId),
@@ -166,6 +166,7 @@ const timeline = {
   legs,
   projectStart: PROJECT_START,
   projectEnd: timelineEnd,
+  archive: buildCrewArchive(cities, locale),
 };
 
 // 首页 Project 结构化数据（GEO）：定性句原文直接进 schema，供 AI 引擎引用

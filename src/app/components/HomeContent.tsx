@@ -19,6 +19,7 @@ import { currentCity, isRouteOnlyCity, type ProjectableStop } from '@/features/r
 import { PROVINCE_VISITED } from '@/features/route-map/visited-provinces';
 import type { Locale } from '@/i18n/index';
 import { localePath } from '@/i18n/index';
+import type { CrewArchiveData } from '@/lib/crew-archive';
 import {
   buttonPress,
   defaultViewport,
@@ -68,6 +69,7 @@ interface TimelineData {
   }>;
   projectStart: string;
   projectEnd: string;
+  archive: CrewArchiveData;
 }
 
 interface PressItem {
@@ -406,21 +408,23 @@ export default function HomeContent({
           </div>
         </section>
 
-        {/* 实时任务状态条 — hero 图片之后,独立一条,居中 */}
+        {/* 实时任务状态条 — hero 图片之后,独立一条 */}
         <div className="bg-neutral-900 text-white">
-          <div className="page-rail py-3.5 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm">
-            {isFinale && finaleEnd ? (
-              <>
-                <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-bold text-brand-foreground">
-                  {t['status.finaleBadge']}
-                </span>
-                <span className="font-semibold tabular-nums text-white">
-                  {timeline.projectStart.replaceAll('-', '.')} — {dotDate(finaleEnd)}
-                </span>
-                <span className="text-white/25" aria-hidden="true">
+          {isFinale && finaleEnd ? (
+            <div className="page-rail py-3.5 lg:py-3 flex flex-col items-center gap-y-2.5 lg:flex-row lg:items-center lg:justify-between lg:gap-x-6 text-sm">
+              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-3 gap-y-1.5 min-w-0">
+                <div className="inline-flex items-center gap-2.5 shrink-0">
+                  <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-bold text-brand-foreground">
+                    {t['status.finaleBadge']}
+                  </span>
+                  <span className="font-semibold tabular-nums text-white whitespace-nowrap text-xs sm:text-sm lg:text-xs xl:text-sm">
+                    {timeline.projectStart.replaceAll('-', '.')} — {dotDate(finaleEnd)}
+                  </span>
+                </div>
+                <span className="hidden md:inline text-white/25" aria-hidden="true">
                   ·
                 </span>
-                <span className="text-white/70 tabular-nums">
+                <span className="text-xs xl:text-sm text-white/70 tabular-nums text-center text-balance lg:text-left">
                   {t['status.finaleStats']
                     .replace('{days}', String(finaleDays))
                     .replace('{km}', kmLabel)
@@ -428,42 +432,44 @@ export default function HomeContent({
                     .replace('{provinces}', String(provinceCount))
                     .replace('{workshops}', String(workshops))}
                 </span>
-              </>
-            ) : (
-              <>
-                {/* 天数挂载后才计算,SSR 为 null;为 null 时整段连同后面的分隔符一起不渲染 */}
-                {departureDays !== null && (
-                  <>
-                    <span className="text-white/70">
-                      {(t['status.days'] ?? '已出发 {days} 天').replace(
-                        '{days}',
-                        String(departureDays),
-                      )}
-                    </span>
-                    <span className="text-white/25" aria-hidden="true">
-                      ·
-                    </span>
-                  </>
+              </div>
+              <JournalDownloadLink
+                href={CAPTAINS_DIARY_PDF_URL}
+                label={t['status.downloadDiary']}
+                className="shrink-0 whitespace-nowrap rounded-full border border-brand/50 bg-brand/10 px-4 py-2 lg:py-1.5 text-xs xl:text-sm font-medium text-brand hover:border-brand hover:bg-brand hover:text-brand-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-neutral-900"
+              />
+            </div>
+          ) : (
+            <div className="page-rail py-3.5 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm">
+              {/* 天数挂载后才计算,SSR 为 null;为 null 时整段连同后面的分隔符一起不渲染 */}
+              {departureDays !== null && (
+                <>
+                  <span className="text-white/70">
+                    {(t['status.days'] ?? '已出发 {days} 天').replace(
+                      '{days}',
+                      String(departureDays),
+                    )}
+                  </span>
+                  <span className="text-white/25" aria-hidden="true">
+                    ·
+                  </span>
+                </>
+              )}
+              <span className="flex items-center gap-2 font-semibold text-white">
+                <span className="w-2 h-2 rounded-full bg-brand" />
+                {(t['status.current'] ?? '位于 {city}').replace('{city}', lastVisited?.label ?? '')}
+              </span>
+              <span className="text-white/25" aria-hidden="true">
+                ·
+              </span>
+              <span className="text-white/70">
+                {(t['status.cities'] ?? '已抵达 {count} 城').replace(
+                  '{count}',
+                  String(visitedCount),
                 )}
-                <span className="flex items-center gap-2 font-semibold text-white">
-                  <span className="w-2 h-2 rounded-full bg-brand" />
-                  {(t['status.current'] ?? '位于 {city}').replace(
-                    '{city}',
-                    lastVisited?.label ?? '',
-                  )}
-                </span>
-                <span className="text-white/25" aria-hidden="true">
-                  ·
-                </span>
-                <span className="text-white/70">
-                  {(t['status.cities'] ?? '已抵达 {count} 城').replace(
-                    '{count}',
-                    String(visitedCount),
-                  )}
-                </span>
-              </>
-            )}
-          </div>
+              </span>
+            </div>
+          )}
         </div>
 
         <section className="bg-neutral-50 text-black py-16 md:py-20">
@@ -575,9 +581,7 @@ export default function HomeContent({
                       </div>
                     </div>
                     {summaryNote && (
-                      <p className="mt-4 text-sm leading-relaxed text-neutral-700 line-clamp-2">
-                        {summaryNote}
-                      </p>
+                      <p className="mt-4 text-sm leading-relaxed text-neutral-700">{summaryNote}</p>
                     )}
                   </motion.div>
                 )}
@@ -798,6 +802,7 @@ export default function HomeContent({
                             {featured ? ` · ${locale === 'en' ? 'Featured' : '精选'}` : ''}
                           </span>
                           <span
+                            title={item.title}
                             className={`block font-semibold text-neutral-900 group-hover:text-brand transition-colors duration-200 leading-snug line-clamp-3 ${
                               featured ? 'text-[15px]' : 'text-sm'
                             }`}
@@ -826,6 +831,7 @@ export default function HomeContent({
           legs={timeline.legs}
           projectStart={timeline.projectStart}
           projectEnd={timeline.projectEnd}
+          archive={timeline.archive}
           locale={locale}
           t={t}
         />

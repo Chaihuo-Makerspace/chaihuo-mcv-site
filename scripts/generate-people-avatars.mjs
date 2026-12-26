@@ -13,6 +13,10 @@
  * 保持原始宽高比(不裁方):ye-kaiwei 的头像依赖针对竖版原图调过的
  * transform 取景,方形预裁会让脸部位置跑偏。
  *
+ * 另外按 team.json 的 focus 裁两档 4:5 图，供首页同行者档案使用：
+ *   avatars/face/     160×200 — 头像墙，裁到脸
+ *   avatars/portrait/ 最大 480×600 — 当前人物的照片，保留环境
+ *
  * 原图保留不动。派生图不入库:构建时由 `pnpm build` 生成;缺派生图时页面
  * 自动回退到原图(见 src/lib/people.ts 的 existsSync 检查)。
  */
@@ -30,6 +34,60 @@ export const DERIVATIVES = [
   { name: '64', width: 64, quality: 74 },
   { name: '256', width: 256, quality: 78 },
 ];
+
+const TEAM_FILE = path.join(ROOT, 'src/data/team.json');
+const CROP_RATIO = 4 / 5;
+
+/** 以 focus 为中心、限制在画面内的 4:5 裁切框；heightFraction 为占原图高度的比例。 */
+function cropBox({ width, height }, focus, heightFraction) {
+  let h = Math.min(height, height * heightFraction);
+  let w = h * CROP_RATIO;
+  if (w > width) {
+    w = width;
+    h = w / CROP_RATIO;
+  }
+  const clamp = (value, max) => Math.round(Math.min(Math.max(value, 0), max));
+  return {
+    left: clamp(width * focus.x - w / 2, width - w),
+    top: clamp(height * focus.y - h / 2, height - h),
+    width: Math.floor(w),
+    height: Math.floor(h),
+  };
+}
+
+/** 同行者档案用的 4:5 裁切。focus 改动后也要重出，所以同时比较 team.json 的时间。 */
+async function generateCrops() {
+  const team = JSON.parse(fs.readFileSync(TEAM_FILE, 'utf8'));
+  const teamMtime = fs.statSync(TEAM_FILE).mtimeMs;
+  let written = 0;
+  let skipped = 0;
+  for (const member of team) {
+    const src = member.image && path.join(ROOT, 'public', member.image);
+    if (!src || !IMAGE_RE.test(src) || !fs.existsSync(src)) continue;
+    const focus = member.focus ?? { x: 0.5, y: 0.4, h: 1 };
+    const newest = Math.max(fs.statSync(src).mtimeMs, teamMtime);
+    for (const { name, width, heightFraction, quality } of [
+      { name: 'face', width: 160, heightFraction: focus.h, quality: 76 },
+      { name: 'portrait', width: 480, heightFraction: 1, quality: 78 },
+    ]) {
+      const outDir = path.join(OUT_DIR, name);
+      fs.mkdirSync(outDir, { recursive: true });
+      const out = path.join(outDir, `${path.parse(src).name}.webp`);
+      if (fs.existsSync(out) && fs.statSync(out).mtimeMs >= newest) {
+        skipped += 1;
+        continue;
+      }
+      const { data, info } = await sharp(src).rotate().toBuffer({ resolveWithObject: true });
+      await sharp(data)
+        .extract(cropBox(info, focus, heightFraction))
+        .resize({ width, withoutEnlargement: true })
+        .webp({ quality })
+        .toFile(out);
+      written += 1;
+    }
+  }
+  return { written, skipped };
+}
 
 const IMAGE_RE = /\.(jpe?g|png|webp)$/i;
 
@@ -65,6 +123,10 @@ async function generate({ verbose = true } = {}) {
       }
     }
   }
+
+  const crops = await generateCrops();
+  written += crops.written;
+  skipped += crops.skipped;
 
   if (verbose) {
     const saved = bytesIn

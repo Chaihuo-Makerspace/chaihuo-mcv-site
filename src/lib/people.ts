@@ -2,6 +2,27 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+type AvatarVariant = '64' | '256' | 'face' | 'portrait';
+
+function findPublicDir(): string | undefined {
+  // dev 下 import.meta.url 是源码路径;构建预渲染时却是 dist/server 产物
+  // 的路径,'../../public' 解析不到真实 public —— 两个候选都试,存在者胜。
+  return [
+    fileURLToPath(new URL('../../public', import.meta.url)),
+    join(process.cwd(), 'public'),
+  ].find((dir) => existsSync(join(dir, 'people')));
+}
+
+/** 派生图 URL；没生成时回退原图，没照片时返回空串。 */
+export function resolveAvatar(image: string | undefined, variant: AvatarVariant): string {
+  if (!image) return '';
+  const publicDir = findPublicDir();
+  if (!publicDir || !image.startsWith('/people/')) return image;
+  const name = image.slice('/people/'.length).replace(/\.[^.]+$/, '');
+  const url = `/people/avatars/${variant}/${name}.webp`;
+  return existsSync(join(publicDir, url)) ? url : image;
+}
+
 /**
  * 把人物照片指向 `scripts/generate-people-avatars.mjs` 生成的派生图。
  *
@@ -15,22 +36,10 @@ import { fileURLToPath } from 'node:url';
 export function withAvatarDerivatives<T extends { image?: string }>(
   items: T[],
 ): Array<T & { avatarThumb: string; avatarCard: string }> {
-  // dev 下 import.meta.url 是源码路径;构建预渲染时却是 dist/server 产物
-  // 的路径,'../../public' 解析不到真实 public —— 两个候选都试,存在者胜。
-  const publicDir = [
-    fileURLToPath(new URL('../../public', import.meta.url)),
-    join(process.cwd(), 'public'),
-  ].find((dir) => existsSync(join(dir, 'people')));
-  const resolve = (image: string | undefined, variant: '64' | '256'): string | undefined => {
-    if (!publicDir || !image?.startsWith('/people/')) return undefined;
-    const name = image.slice('/people/'.length).replace(/\.[^.]+$/, '');
-    const url = `/people/avatars/${variant}/${name}.webp`;
-    return existsSync(join(publicDir, url)) ? url : undefined;
-  };
   return items.map((item) => ({
     ...item,
     // 无照片 → 空串，组件改画姓名首字
-    avatarThumb: resolve(item.image, '64') ?? item.image ?? '',
-    avatarCard: resolve(item.image, '256') ?? item.image ?? '',
+    avatarThumb: resolveAvatar(item.image, '64'),
+    avatarCard: resolveAvatar(item.image, '256'),
   }));
 }

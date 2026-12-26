@@ -125,57 +125,105 @@ function trackImageResponses(page: Page) {
 }
 
 test.describe('journals download entry', () => {
-  const entries: { name: string; path: string; locale: LocaleKey; dict: 'journals' | 'home' }[] = [
-    { name: 'journals-zh', path: '/journals', locale: 'zh', dict: 'journals' },
-    { name: 'journals-en', path: '/en/journals', locale: 'en', dict: 'journals' },
-    { name: 'home-zh', path: '/', locale: 'zh', dict: 'home' },
-    { name: 'home-en', path: '/en/', locale: 'en', dict: 'home' },
+  const entries: {
+    name: string;
+    path: string;
+    locale: LocaleKey;
+    dict: 'journals' | 'home';
+    expected: { labelKey: string; hintKey?: string }[];
+  }[] = [
+    {
+      name: 'journals-zh',
+      path: '/journals',
+      locale: 'zh',
+      dict: 'journals',
+      expected: [{ labelKey: 'hero.download', hintKey: 'hero.downloadHint' }],
+    },
+    {
+      name: 'journals-en',
+      path: '/en/journals',
+      locale: 'en',
+      dict: 'journals',
+      expected: [{ labelKey: 'hero.download', hintKey: 'hero.downloadHint' }],
+    },
+    {
+      name: 'home-zh',
+      path: '/',
+      locale: 'zh',
+      dict: 'home',
+      expected: [
+        { labelKey: 'status.downloadDiary' },
+        { labelKey: 'cta.download', hintKey: 'cta.downloadHint' },
+      ],
+    },
+    {
+      name: 'home-en',
+      path: '/en/',
+      locale: 'en',
+      dict: 'home',
+      expected: [
+        { labelKey: 'status.downloadDiary' },
+        { labelKey: 'cta.download', hintKey: 'cta.downloadHint' },
+      ],
+    },
   ];
 
   for (const entry of entries) {
-    test(`${entry.name} exposes exactly one complete-diary download link`, async ({ page }) => {
+    test(`${entry.name} exposes complete-diary download links`, async ({ page }) => {
       await installHarnessGuards(page);
       const requested = await blockDownloadHost(page);
 
       await page.goto(entry.path, { waitUntil: 'domcontentloaded' });
 
       const dict = L[entry.locale][entry.dict];
-      const labelKey = entry.dict === 'journals' ? 'hero.download' : 'cta.download';
-      const hintKey = entry.dict === 'journals' ? 'hero.downloadHint' : 'cta.downloadHint';
-      const label = dict[labelKey];
-      const hint = dict[hintKey];
-      expect(label, `${entry.name} dictionary should carry a download label`).toBeTruthy();
-      expect(hint, `${entry.name} dictionary should carry a download hint`).toBeTruthy();
-
-      const link = page.locator('[data-testid="journal-download"]');
-      await expect(link, `${entry.name} should render exactly one download link`).toHaveCount(1);
-
-      const single = link.first();
-      await expect(single, `${entry.name} download link should be visible`).toBeVisible();
-
-      // Attribute assertions only — no navigation, no request to the PDF host.
-      expect(
-        await single.getAttribute('href'),
-        `${entry.name} download link should point at the diary PDF`,
-      ).toBe(CAPTAINS_DIARY_PDF_URL);
-      expect(
-        await single.getAttribute('target'),
-        `${entry.name} download link should open in a new tab`,
-      ).toBe('_blank');
-      expect(
-        await single.getAttribute('rel'),
-        `${entry.name} download link should carry rel=noopener`,
-      ).toContain('noopener');
-
+      const links = page.locator('[data-testid="journal-download"]');
       await expect(
-        single,
-        `${entry.name} download link needs a non-empty accessible name`,
-      ).toHaveAccessibleName(/\S/);
-      await expect(
-        single,
-        `${entry.name} accessible name should be the locale's label and hint`,
-      ).toHaveAccessibleName(new RegExp(`^${escapeRegExp(label)}\\s+${escapeRegExp(hint)}$`));
+        links,
+        `${entry.name} should render ${entry.expected.length} download link(s)`,
+      ).toHaveCount(entry.expected.length);
 
+      for (const [index, spec] of entry.expected.entries()) {
+        const label = dict[spec.labelKey];
+        expect(label, `${entry.name} dictionary should carry ${spec.labelKey}`).toBeTruthy();
+        const hint = spec.hintKey ? dict[spec.hintKey] : undefined;
+        if (spec.hintKey) {
+          expect(hint, `${entry.name} dictionary should carry ${spec.hintKey}`).toBeTruthy();
+        }
+
+        const link = links.nth(index);
+        await expect(
+          link,
+          `${entry.name} download link #${index + 1} should be visible`,
+        ).toBeVisible();
+
+        // Attribute assertions only — no navigation, no request to the PDF host.
+        expect(
+          await link.getAttribute('href'),
+          `${entry.name} download link #${index + 1} should point at the diary PDF`,
+        ).toBe(CAPTAINS_DIARY_PDF_URL);
+        expect(
+          await link.getAttribute('target'),
+          `${entry.name} download link #${index + 1} should open in a new tab`,
+        ).toBe('_blank');
+        expect(
+          await link.getAttribute('rel'),
+          `${entry.name} download link #${index + 1} should carry rel=noopener`,
+        ).toContain('noopener');
+
+        await expect(
+          link,
+          `${entry.name} download link #${index + 1} needs a non-empty accessible name`,
+        ).toHaveAccessibleName(/\S/);
+        const namePattern = hint
+          ? new RegExp(`^${escapeRegExp(label)}\\s+${escapeRegExp(hint)}$`)
+          : new RegExp(`^${escapeRegExp(label)}$`);
+        await expect(
+          link,
+          `${entry.name} download link #${index + 1} accessible name should match dictionary`,
+        ).toHaveAccessibleName(namePattern);
+      }
+
+      await expectNoHorizontalOverflow(page, `${entry.name} download entry`);
       expect(requested, `${entry.name} must not request files.seeedstudio.com`).toEqual([]);
     });
   }

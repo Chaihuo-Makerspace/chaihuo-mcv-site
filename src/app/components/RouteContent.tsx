@@ -251,7 +251,9 @@ export default function RouteContent({ cities, journals, locale = 'zh', t }: Pro
             <h1 className="whitespace-nowrap text-lg font-extrabold tracking-tight text-neutral-900">
               {pageTitle}
             </h1>
-            <p className="truncate text-xs font-medium text-neutral-500">{pageDesc}</p>
+            <p title={pageDesc} className="truncate text-xs font-medium text-neutral-500">
+              {pageDesc}
+            </p>
           </div>
           <dl className="ml-auto flex flex-none items-baseline gap-4 xl:gap-6">
             {statItems.map((s) => (
