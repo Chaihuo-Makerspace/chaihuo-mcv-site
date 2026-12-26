@@ -128,6 +128,8 @@ export interface ExpeditionStats {
   days: number | null;
   cities: number;
   visitedCities: number;
+  provinces: number;
+  workshops: number;
   journals: number;
   maxAltitude: number;
   /** 实际道路里程 (km). */
@@ -161,10 +163,16 @@ export function expeditionStats(cities: Stop[], journals: { city: string }[]): E
     }
   }
 
+  // 省份含途经点（河北只有秦皇岛途经点），与首页和 PROVINCE_VISITED 同口径；城市数不含。
+  const provinces = new Set(cities.filter((c) => c.visited && c.province).map((c) => c.province))
+    .size;
+
   return {
     days: lastVisited ? daysOnRoad() : null,
     cities: visible.length,
     visitedCities: visited.length,
+    provinces,
+    workshops: config.workshops,
     journals: journals.length,
     maxAltitude: Math.max(
       0,

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import yuqueJournalsData from '@/data/yuque-journals.json';
 import type { Stop } from '@/features/route-map/stops-loader';
 import type { Locale } from '@/i18n/index';
+import { formatYuqueCardTitle } from '@/lib/journal-card';
 
 export type JournalEntry = CollectionEntry<'journals'>;
 export type JournalStatus = JournalEntry['data']['status'];
@@ -97,22 +98,16 @@ export interface RouteJournal {
   coverCard?: string;
 }
 
-// "基地车日记｜2026.05.22｜基地车首保…" / "基地车日记|2026.0727 西安理工…" → 去头。
-// 日期段要求 20xx 年份开头,否则《…|48天·8000公里·9省…》的 "48" 会被当成日期吃掉。
-const YUQUE_TITLE_PREFIX = /^基地车日记\s*[|｜]\s*(?:20\d{2}[\d.\-–/]*\s*[|｜]?\s*)?/;
-
-/** 本地日记 + 语雀日记（同城同日去重：已发布本地稿优先，placeholder 让位语雀）。 */
+/** 已发布的本地日记 + 语雀日记（同城同日去重，本地稿优先）。placeholder 没有正文，不进路线页。 */
 export async function getRouteJournals(cities: Stop[], locale: Locale): Promise<RouteJournal[]> {
   const stopIds = new Set(cities.map((c) => c.id));
   const yuquePool = yuqueJournalsData.journals.filter((j) => j.date && stopIds.has(j.city));
-  const yuqueKeys = new Set(yuquePool.map((j) => `${j.city}@${j.date}`));
   const yuqueByKey = new Map(yuquePool.map((j) => [`${j.city}@${j.date}`, j]));
-  // placeholder 没有详情页;语雀已有同城同日正式稿时让位,否则留下做不可点的记录。
   // 本地正式稿顶掉语雀卡片时继承它的场景 category —— 同一篇报道,不能因为有
   // 站内版就从地图的「产业/科普」筛选里消失。
   const local = (await getAllJournals())
     .map((j) => localizeJournal(j, cities, locale))
-    .filter((l) => l.status === 'published' || !yuqueKeys.has(`${l.city}@${l.date}`))
+    .filter((l) => l.status === 'published')
     .map((l) => ({
       slug: l.slug,
       title: l.title,
@@ -120,7 +115,7 @@ export async function getRouteJournals(cities: Stop[], locale: Locale): Promise<
       status: l.status as string,
       city: l.city,
       category: yuqueByKey.get(`${l.city}@${l.date}`)?.category,
-      hasPage: l.status === 'published',
+      hasPage: true,
     }));
   const localKeys = new Set(local.map((j) => `${j.city}@${j.date}`));
   const yuque: RouteJournal[] = [];
@@ -128,7 +123,7 @@ export async function getRouteJournals(cities: Stop[], locale: Locale): Promise<
     if (localKeys.has(`${j.city}@${j.date}`)) continue;
     yuque.push({
       slug: j.slug,
-      title: j.title.replace(YUQUE_TITLE_PREFIX, ''),
+      title: formatYuqueCardTitle(j.title),
       date: j.date!,
       status: 'published',
       city: j.city,

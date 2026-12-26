@@ -1,4 +1,7 @@
+import { CAPTAINS_DIARY_PDF_STATS } from '@/config/downloads';
 import type { Locale } from './index';
+
+const { volumes, articles, stops, pages } = CAPTAINS_DIARY_PDF_STATS;
 
 const journals: Record<Locale, Record<string, string>> = {
   zh: {
@@ -7,19 +10,18 @@ const journals: Record<Locale, Record<string, string>> = {
     'hero.subtitle': 'Journals',
     'hero.title': '旅途日记',
     'hero.body': '一站一篇，记录路上真实发生的事',
+    'hero.meta': '{days} 天 · {km} 公里 · {cities} 城 · {provinces} 省 · {workshops} 场工作坊',
+    'hero.download': '下载完整日记',
+    'hero.downloadHint': `${volumes} 卷 · ${articles} 篇 · ${stops} 站 · ${pages} 页`,
 
     'filter.all': '全部',
-    'filter.published': '已发布',
-    'filter.placeholder': '整理中',
     'filter.categoryAria': '按场景筛选日记',
     'filters.reset': '清除筛选',
 
-    'card.placeholder.label': '整理中',
-    'card.read': '阅读全文',
     'card.yuque': '查看语雀原稿',
 
     'empty.title': '该筛选下暂无日记',
-    'empty.subtitle': '更多日记随旅程持续更新',
+    'empty.subtitle': '该场景下暂无匹配日记，可清除筛选查看全部',
 
     'meta.city': '城市',
     'meta.date': '日期',
@@ -34,19 +36,19 @@ const journals: Record<Locale, Record<string, string>> = {
     'hero.subtitle': 'Journals',
     'hero.title': 'Travel Journals',
     'hero.body': 'One entry per stop, documenting what actually happened on the road',
+    'hero.meta':
+      '{days} days · {km} km · {cities} cities · {provinces} provinces · {workshops} workshops',
+    'hero.download': 'Download the complete diary',
+    'hero.downloadHint': `${volumes} vols · ${articles} essays · ${stops} stops · ${pages} pp`,
 
     'filter.all': 'All',
-    'filter.published': 'Published',
-    'filter.placeholder': 'In progress',
     'filter.categoryAria': 'Filter journals by scene',
     'filters.reset': 'Clear filters',
 
-    'card.placeholder.label': 'In progress',
-    'card.read': 'Read more',
     'card.yuque': 'View original on Yuque',
 
     'empty.title': 'No journals match this filter',
-    'empty.subtitle': 'More journals as the expedition continues',
+    'empty.subtitle': 'No matching journals under this filter — clear filters to see all',
 
     'meta.city': 'City',
     'meta.date': 'Date',

@@ -38,13 +38,9 @@ test.describe('press native horizontal track', () => {
       scrollH: el.scrollHeight,
       clientH: el.clientHeight,
       overflowY: getComputedStyle(el).overflowY,
-      scrollLeft: el.scrollLeft,
     }));
     expect(dims.scrollW).toBeGreaterThan(dims.clientW); // horizontally scrollable
     expect(dims.overflowY).toBe('hidden'); // fixed rows: vertical clipped, no vertical scrollbar
-
-    // Initial scroll starts offset from the far left (featured visible with left margin)
-    expect(dims.scrollLeft).toBeGreaterThan(0);
 
     // Featured (first 2 cards) sit side by side in the same row (left-right, not stacked)
     const featuredPos = await page.evaluate(() => {

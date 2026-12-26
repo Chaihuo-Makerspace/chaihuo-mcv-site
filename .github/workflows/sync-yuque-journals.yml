@@ -1,9 +1,7 @@
 name: Sync Yuque Journals
 
+# 第一季行程已收官且日记清单已归档，关闭定时抓取；保留手动触发以备补录或权限更新后拉取。
 on:
-  schedule:
-    # Check Yuque every 10 minutes. GitHub may delay scheduled runs during peak load.
-    - cron: '*/10 * * * *'
   workflow_dispatch:
 
 permissions:

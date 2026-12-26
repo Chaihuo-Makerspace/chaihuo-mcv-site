@@ -2,54 +2,44 @@
 export const prerender = true;
 
 import JournalsContent from '@/app/components/JournalsContent';
+import { expeditionStats } from '@/features/route-map/expedition-timeline';
 import { loadLocalizedStops } from '@/features/route-map/stops-loader';
-import { isRouteOnlyCity } from '@/features/route-map/types';
 import type { Locale } from '@/i18n/index';
 import journalsDict from '@/i18n/journals';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { getAllJournals, localizeJournal } from '@/lib/journals';
+import { createDerivativeResolver } from '@/lib/derivatives';
 import yuqueJournalsData from '@/data/yuque-journals.json';
 
 const locale = (Astro.currentLocale ?? 'zh') as Locale;
-const t = journalsDict[locale];
+const dict = journalsDict[locale];
 
-// Stops collection — localized once at page level
-const cities = await loadLocalizedStops(locale);
+// 行程总览的数字从 stops 与 expedition-config 计算，不写死在字典里
+const stats = expeditionStats(await loadLocalizedStops(locale), []);
+const t: Record<string, string> = {
+  ...dict,
+  'hero.meta': dict['hero.meta']
+    .replace('{days}', String(stats.days ?? ''))
+    .replace('{km}', stats.visitedKm.toLocaleString('en-US'))
+    .replace('{cities}', String(stats.visitedCities))
+    .replace('{provinces}', String(stats.provinces))
+    .replace('{workshops}', String(stats.workshops)),
+};
 
-// Fetch all active journals (excluding drafts)
-const journalsCollection = await getAllJournals({ includeDrafts: false });
+// 卡片封面用 480px WebP 派生图（scripts/generate-cover-thumbs.mjs 生成，不入库）。
+// 派生图缺失时回退 960px 原图，dev 首次启动或 CI 漏跑都不会瞎掉。
+const coverCard = createDerivativeResolver('/yuque-journals/card');
 
-// Map all journals to localized formats
-const localizedJournals = journalsCollection.map((entry) => localizeJournal(entry, cities, locale));
-
-// Island payload: city filter labels only（途经/折返点不进公开城市列表）
-const islandCities = cities
-  .filter((c) => !isRouteOnlyCity(c))
-  .map((c) => ({
-    id: c.id,
-    label: c.label,
-  }));
-
-// Journal cards render id/slug/title/date/city/href/coverImage only (updatedAt dropped)
+// Island payload：只带卡片真正渲染的字段（slug / city / updatedAt 不下发）
 const yuqueCards = yuqueJournalsData.journals.map((j) => ({
   id: j.id,
-  slug: j.slug,
   title: j.title,
   date: j.date,
-  city: j.city,
   href: j.href,
-  coverImage: j.coverImage,
+  coverImage: j.coverImage ? coverCard(j.coverImage) : null,
   category: j.category,
 }));
 ---
 
 <BaseLayout title={t['title']} description={t['description']}>
-  <JournalsContent
-    client:idle
-    cities={islandCities}
-    journals={localizedJournals}
-    yuqueJournals={yuqueCards}
-    locale={locale}
-    t={t}
-  />
+  <JournalsContent client:idle yuqueJournals={yuqueCards} locale={locale} t={t} />
 </BaseLayout>

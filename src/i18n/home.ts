@@ -1,5 +1,8 @@
+import { CAPTAINS_DIARY_PDF_STATS } from '@/config/downloads';
 import { PROJECT_PLANNED_DAYS } from '@/config/project';
 import type { Locale } from './index';
+
+const { volumes, articles, stops, pages } = CAPTAINS_DIARY_PDF_STATS;
 
 const home: Record<Locale, Record<string, string>> = {
   zh: {
@@ -22,7 +25,8 @@ const home: Record<Locale, Record<string, string>> = {
     'status.days': '已出发 {days} 天',
     'status.cities': '已抵达 {count} 站',
     'status.finaleBadge': '圆满收官',
-    'status.finaleStats': '{days} 天 · {count} 城 · {km} 公里',
+    'status.finaleStats':
+      '{days} 天 · {km} 公里 · {count} 城 · {provinces} 省 · {workshops} 场工作坊',
 
     'route.title1': '连接技术的',
     'route.title2': '每一个经纬度',
@@ -30,6 +34,8 @@ const home: Record<Locale, Record<string, string>> = {
       '这辆车从深圳出发，跨过三大地形阶梯、穿过六种气候带，把 AI 实验室带进山野、高原和边境小城。地图上的每一个点，都是一次真实环境里的技术实验。',
     'telemetry.daysTotal': '/ {total} 天',
     'telemetry.cities': '{count} 城',
+    'telemetry.provinces': '{provinces} 省',
+    'telemetry.workshops': '{workshops} 场工作坊',
     'telemetry.km': '{km} 公里',
     'telemetry.terrain': '地貌',
     'telemetry.climate': '气候',
@@ -105,6 +111,8 @@ const home: Record<Locale, Record<string, string>> = {
     'cta.body': '城市、人物、设备 — 从每一站的现场记录长出来。',
     'cta.explore': '阅读日记',
     'cta.join': '加入行动',
+    'cta.download': '下载完整日记',
+    'cta.downloadHint': `${volumes} 卷 · ${articles} 篇 · ${stops} 站 · ${pages} 页`,
   },
   en: {
     title: 'Home',
@@ -126,7 +134,8 @@ const home: Record<Locale, Record<string, string>> = {
     'status.days': 'On the road · {days} days',
     'status.cities': '{count} stops reached',
     'status.finaleBadge': 'Season complete',
-    'status.finaleStats': '{days} days · {count} cities · {km} km',
+    'status.finaleStats':
+      '{days} days · {km} km · {count} cities · {provinces} provinces · {workshops} workshops',
 
     'route.title1': 'Connecting technology',
     'route.title2': 'to every coordinate',
@@ -134,6 +143,8 @@ const home: Record<Locale, Record<string, string>> = {
       'From Shenzhen, the vehicle has crossed three terrain steps and six climate zones, carrying an AI lab into mountains, plateaus, and border towns. Every dot on this map is an experiment run in the real world.',
     'telemetry.daysTotal': '/ {total} days',
     'telemetry.cities': '{count} cities',
+    'telemetry.provinces': '{provinces} provinces',
+    'telemetry.workshops': '{workshops} workshops',
     'telemetry.km': '{km} km',
     'telemetry.terrain': 'Terrain',
     'telemetry.climate': 'Climate',
@@ -214,6 +225,8 @@ const home: Record<Locale, Record<string, string>> = {
     'cta.body': 'Cities, people, equipment — grown from the real record of each stop.',
     'cta.explore': 'Read journals',
     'cta.join': 'Get Involved',
+    'cta.download': 'Download the complete diary',
+    'cta.downloadHint': `${volumes} vols · ${articles} essays · ${stops} stops · ${pages} pp`,
   },
 };
 

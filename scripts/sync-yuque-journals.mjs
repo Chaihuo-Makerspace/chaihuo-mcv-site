@@ -123,6 +123,9 @@ async function main() {
       console.log(`[sync] 《${entry.title}》city ${inferred} → ${city} (${source})`);
     }
     entry.city = city;
+    if (!entry.coverImage && previous?.coverImage) {
+      entry.coverImage = previous.coverImage;
+    }
     const { category } = resolveSyncedCategory({
       previousCategory: previous?.category ?? null,
       overrideCategory: categoryOverrides[entry.slug] ?? null,
@@ -334,8 +337,8 @@ async function fetchCover(url, slug, bookId) {
     };
   } catch (error) {
     if (error.status === 401 || error.status === 403) {
-      console.warn(`Skipping inaccessible Yuque doc ${url}: ${error.status}`);
-      return { available: false, coverImage: null, publishedAt: null };
+      console.warn(`Keeping TOC entry for inaccessible Yuque doc ${url}: ${error.status}`);
+      return { available: true, coverImage: null, publishedAt: null };
     }
     console.warn(`Unable to fetch cover for ${url}: ${error.message}`);
     return { available: true, coverImage: null, publishedAt: null };

@@ -45,6 +45,14 @@ export async function installHarnessGuards(page: Page) {
   await page.route('https://www.clarity.ms/**', empty);
   await page.route('https://www.googletagmanager.com/**', empty);
   await page.route('https://www.google-analytics.com/**', empty);
+  // B 站播放器 iframe 会在自己的跨域帧里抛 pageerror，与本站代码无关。
+  await page.route('https://player.bilibili.com/**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'text/html',
+      body: '<!doctype html><title>player</title>',
+    }),
+  );
 }
 
 export function collectRuntimeErrors(page: Page) {
