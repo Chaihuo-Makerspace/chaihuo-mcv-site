@@ -78,6 +78,9 @@ const home: Record<Locale, Record<string, string>> = {
     'timeline.archive.days': '{n} 天',
     'timeline.archive.cities': '{n} 座城',
     'timeline.archive.source': '出自日记',
+    'timeline.archive.mapStart': '起点',
+    'timeline.archive.mapEnd': '终点',
+    'timeline.archive.mapScs': '南海诸岛',
     'timeline.scrollHint': `← 拖动查看完整 ${PROJECT_PLANNED_DAYS} 天 →`,
     'timeline.gap': '交接空档 {from}–{to}',
 
@@ -189,6 +192,9 @@ const home: Record<Locale, Record<string, string>> = {
     'timeline.archive.days': '{n} days',
     'timeline.archive.cities': '{n} cities',
     'timeline.archive.source': 'From the journal',
+    'timeline.archive.mapStart': 'Start',
+    'timeline.archive.mapEnd': 'End',
+    'timeline.archive.mapScs': 'S. China Sea',
     'timeline.scrollHint': `← Drag to see all ${PROJECT_PLANNED_DAYS} days →`,
     'timeline.gap': 'Handoff gap {from}–{to}',
 

@@ -1,3 +1,4 @@
+import { geoMercator } from 'd3-geo';
 import { PROJECT_FINALE_DATE } from '@/config/project';
 import boardingsData from '@/data/boardings.json';
 import teamData from '@/data/team.json';
@@ -7,6 +8,13 @@ import type { Stop } from '@/features/route-map/stops-loader';
 import type { Locale } from '@/i18n/index';
 import { formatYuqueCardTitle } from '@/lib/journal-card';
 import { resolveAvatar } from '@/lib/people';
+import {
+  CREW_MAP_INSET,
+  CREW_MAP_PATHS,
+  CREW_MAP_PROJECTION,
+  CREW_MAP_VIEW,
+  type CrewChinaMapPaths,
+} from './crew-map-geometry';
 
 /**
  * 首页「同行者档案」的数据装配。
@@ -22,6 +30,9 @@ export interface CrewStint {
   role: string;
   startLocation: string;
   endLocation: string | null;
+  /** 地图上实际起止站点的本地化名称，与 path 首尾下标严格对应 */
+  startStopLabel: string | null;
+  endStopLabel: string | null;
   /** 走过的路段在 route 里的首尾下标 */
   path: [number, number] | null;
 }
@@ -39,13 +50,22 @@ export interface CrewPerson {
   cityCount: number;
 }
 
+export interface CrewMapData {
+  width: number;
+  height: number;
+  inset: { x: number; y: number; width: number; height: number };
+  paths: CrewChinaMapPaths;
+}
+
 export interface CrewArchiveData {
   people: CrewPerson[];
   /** 全程路线点，已投影到 ROUTE_VIEW 画布 */
   route: [number, number][];
+  /** 服务端预投影的中国轮廓、省界与南海诸岛附图路径 */
+  map: CrewMapData;
 }
 
-export const ROUTE_VIEW = { width: 1000, height: 640, padding: 24 };
+export const ROUTE_VIEW = CREW_MAP_VIEW;
 
 const DAY_MS = 86_400_000;
 
@@ -67,22 +87,17 @@ const daysBetween = (start: string, end: string) =>
 
 const unique = <T>(items: T[]) => [...new Set(items)];
 
-/** 等距圆柱投影，按中国中部纬度压缩经度，等比缩放并居中。 */
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+/** 与中国轮廓使用完全相同的墨卡托投影参数，确保站点落位精确。 */
 function projectRoute(stops: Stop[]): [number, number][] {
-  const xs = stops.map((s) => s.lng * Math.cos((35 * Math.PI) / 180));
-  const ys = stops.map((s) => -s.lat);
-  const minX = Math.min(...xs);
-  const minY = Math.min(...ys);
-  const spanX = Math.max(...xs) - minX;
-  const spanY = Math.max(...ys) - minY;
-  const { width, height, padding } = ROUTE_VIEW;
-  const scale = Math.min((width - padding * 2) / spanX, (height - padding * 2) / spanY);
-  const offsetX = (width - spanX * scale) / 2;
-  const offsetY = (height - spanY * scale) / 2;
-  return stops.map((_, i) => [
-    Math.round(offsetX + (xs[i] - minX) * scale),
-    Math.round(offsetY + (ys[i] - minY) * scale),
-  ]);
+  const projection = geoMercator()
+    .scale(CREW_MAP_PROJECTION.scale)
+    .translate([CREW_MAP_PROJECTION.translate[0], CREW_MAP_PROJECTION.translate[1]]);
+  return stops.map((s) => {
+    const pt = projection([s.lng, s.lat]);
+    return pt ? [round1(pt[0]), round1(pt[1])] : [0, 0];
+  });
 }
 
 /**
@@ -127,15 +142,18 @@ export function buildCrewArchive(cities: Stop[], locale: Locale): CrewArchiveDat
     // 日记里没有具体记录的人只留在上方时间轴
     if (!member?.contribution) return [];
     const own = boardings.filter((b) => b.crewId === id);
-    const stints = own.map(
-      (b): CrewStint => ({
+    const stints = own.map((b): CrewStint => {
+      const path = stintPath(b, stops, dates, labelIn);
+      return {
         id: b.id,
         role: b.role,
         startLocation: labelIn(b.boardedAt),
         endLocation: b.disembarkedAt ? labelIn(b.disembarkedAt) : null,
-        path: stintPath(b, stops, dates, labelIn),
-      }),
-    );
+        startStopLabel: path ? stops[path[0]].label : null,
+        endStopLabel: path ? stops[path[1]].label : null,
+        path,
+      };
+    });
     const visited = stints.flatMap(({ path }) =>
       path ? stops.slice(path[0], path[1] + 1).filter((s) => s.visited) : [],
     );
@@ -161,5 +179,14 @@ export function buildCrewArchive(cities: Stop[], locale: Locale): CrewArchiveDat
     ];
   });
 
-  return { people, route: projectRoute(stops) };
+  return {
+    people,
+    route: projectRoute(stops),
+    map: {
+      width: CREW_MAP_VIEW.width,
+      height: CREW_MAP_VIEW.height,
+      inset: { ...CREW_MAP_INSET },
+      paths: CREW_MAP_PATHS,
+    },
+  };
 }

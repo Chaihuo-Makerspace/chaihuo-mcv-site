@@ -35,7 +35,7 @@ export default function CrewArchive({
   t,
 }: CrewArchiveProps) {
   const reduceMotion = useReducedMotion();
-  const { people, route } = archive;
+  const { people, route, map } = archive;
   const person = people.find((p) => p.id === selectedId) ?? null;
   if (people.length === 0) return null;
 
@@ -107,7 +107,7 @@ export default function CrewArchive({
             >
               <div
                 data-crew-stage={person.id}
-                className="relative mt-4 grid grid-cols-[88px_minmax(0,1fr)] gap-x-5 gap-y-4 rounded-xl bg-neutral-50 p-4 pr-12 md:min-h-[232px] md:grid-cols-[160px_minmax(0,1fr)] md:gap-x-8 lg:grid-cols-[160px_minmax(0,1fr)_240px]"
+                className="relative mt-4 grid grid-cols-[88px_minmax(0,1fr)] gap-x-5 gap-y-4 rounded-xl bg-neutral-50 p-4 pr-12 md:min-h-[232px] md:grid-cols-[160px_minmax(0,1fr)] md:gap-x-8 lg:grid-cols-[160px_minmax(0,1fr)_264px] lg:gap-x-6 xl:grid-cols-[160px_minmax(0,1fr)_300px] xl:gap-x-8"
               >
                 <div className="aspect-[4/5] self-start overflow-hidden rounded-lg bg-neutral-200">
                   {person.portrait ? (
@@ -176,7 +176,14 @@ export default function CrewArchive({
                 </div>
 
                 <div className="hidden self-center lg:block">
-                  <CrewRouteMap route={route} person={person} />
+                  <CrewRouteMap
+                    route={route}
+                    map={map}
+                    person={person}
+                    startText={t['timeline.archive.mapStart']}
+                    endText={t['timeline.archive.mapEnd']}
+                    scsText={t['timeline.archive.mapScs']}
+                  />
                 </div>
 
                 <button
