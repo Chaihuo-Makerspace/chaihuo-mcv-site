@@ -85,7 +85,7 @@
 - 区块背景可以铺满视口;内容列必须走 `.page-rail`。
 - **版心不能窄,行长可以窄**:`max-w-2xl` / `max-w-lg` 只约束标题、引语、正文,不拿来当 `<section>` 容器。
 - 禁止再混 `max-w-5xl` / `6xl` / `7xl` 当区块宽,禁止把 `px-6` 写在 max 外,禁止 `px-[12%]` 当版心。
-- 例外:日记详情是阅读行长(`max-w-3xl`);`/route` 是全幅地图应用;`/live/admin` 是后台。
+- 例外:`/route` 是全幅地图应用;`/live/admin` 是后台。
 
 ### 动效签名(Premium Restrained · 高级克制)
 
@@ -131,7 +131,7 @@
 
 - **卡片**:`bg-surface-card` + `border-neutral-300` + `rounded-xl`(见 `ui/card`)。
 - **手风琴 / FAQ**:`ui/accordion`(见 `GuideContent`)。
-- **时间线**:阶段推进的纵向时间线(见 `about` / `journals`)。
+- **时间线**:阶段推进的纵向时间线(见 `about`)。
 - **轮播**:首页 hero 用 react-slick。
 - **地图类**:独立 feature(`src/features/route-map/`),两套实现共享数据与配色语言:/route 用 MapLibre(`map-style.ts` 单一事实源),首页预览用 SVG(`RoutePreview.tsx`)——**改配色两边同步**。
 
