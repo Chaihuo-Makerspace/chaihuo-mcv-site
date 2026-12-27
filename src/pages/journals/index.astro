@@ -9,7 +9,6 @@ import type { Locale } from '@/i18n/index';
 import journalsDict from '@/i18n/journals';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { createDerivativeResolver } from '@/lib/derivatives';
-import { getAllJournals, localizeJournal } from '@/lib/journals';
 import { formatProvinceLabel } from '@/lib/provinces';
 
 const locale = (Astro.currentLocale ?? 'zh') as Locale;
@@ -49,28 +48,8 @@ const yuqueCards = yuqueJournalsData.journals.map((j) => {
   };
 });
 
-// 仅下发已发布的站内双语深度纪实（排除 placeholder 和 draft）
-const featuredReports = (await getAllJournals())
-  .filter((j) => j.data.status === 'published')
-  .map((entry) => {
-    const report = localizeJournal(entry, stops, locale);
-    return {
-      slug: report.slug,
-      title: report.title,
-      excerpt: report.excerpt,
-      date: report.date,
-      cityLabel: report.cityLabel,
-      activities: report.activities,
-    };
-  });
 ---
 
 <BaseLayout title={t['title']} description={t['description']}>
-  <JournalsContent
-    client:idle
-    yuqueJournals={yuqueCards}
-    featuredReports={featuredReports}
-    locale={locale}
-    t={t}
-  />
+  <JournalsContent client:idle yuqueJournals={yuqueCards} locale={locale} t={t} />
 </BaseLayout>

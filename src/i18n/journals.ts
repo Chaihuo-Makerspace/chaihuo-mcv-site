@@ -14,9 +14,6 @@ const journals: Record<Locale, Record<string, string>> = {
     'hero.download': '下载完整日记',
     'hero.downloadHint': `${volumes} 卷 · ${articles} 篇 · ${stops} 站 · ${pages} 页`,
 
-    'featured.label': '站内双语深度纪实',
-    'featured.read': '阅读全文',
-
     'filter.all': '全部',
     'filter.categoryAria': '按场景筛选日记',
     'filter.provinceAria': '按省份筛选日记',
@@ -49,9 +46,6 @@ const journals: Record<Locale, Record<string, string>> = {
       '{days} days · {km} km · {cities} cities · {provinces} provinces · {workshops} workshops',
     'hero.download': 'Download the complete diary',
     'hero.downloadHint': `${volumes} vols · ${articles} essays · ${stops} stops · ${pages} pp`,
-
-    'featured.label': 'In-Depth Bilingual Field Report',
-    'featured.read': 'Read report',
 
     'filter.all': 'All',
     'filter.categoryAria': 'Filter journals by scene',

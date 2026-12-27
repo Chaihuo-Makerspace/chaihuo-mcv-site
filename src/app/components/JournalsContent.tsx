@@ -1,4 +1,4 @@
-import { ArrowRight, Compass, MapPin, Search } from 'lucide-react';
+import { Compass, MapPin, Search } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { CAPTAINS_DIARY_PDF_URL } from '@/config/downloads';
 import { type Locale, localePath } from '@/i18n/index';
@@ -18,18 +18,8 @@ interface YuqueJournalCard {
   provinceLabel?: string | null;
 }
 
-interface FeaturedReport {
-  slug: string;
-  title: string;
-  excerpt: string;
-  date: string;
-  cityLabel: string;
-  activities: string[];
-}
-
 interface Props {
   yuqueJournals?: YuqueJournalCard[];
-  featuredReports?: FeaturedReport[];
   locale?: Locale;
   t: Record<string, string>;
 }
@@ -37,12 +27,7 @@ interface Props {
 const FOCUS_RING =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-1';
 
-export default function JournalsContent({
-  yuqueJournals = [],
-  featuredReports = [],
-  locale = 'zh',
-  t,
-}: Props) {
+export default function JournalsContent({ yuqueJournals = [], locale = 'zh', t }: Props) {
   // 筛选状态与 ?category= / ?province= / ?q= 双向同步（popstate 也要跟上）
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [activeProvince, setActiveProvince] = useState<string>('all');
@@ -184,9 +169,9 @@ export default function JournalsContent({
   return (
     <div className="min-h-screen bg-surface">
       {/* 顶部 Hero —— 纯静态标记：不靠 JS 入场，无脚本时也完整可见 */}
-      <section className="pt-28 md:pt-32 pb-12 md:pb-14">
-        <div className="page-rail">
-          <div>
+      <section className="pt-24 md:pt-28 pb-8 md:pb-10">
+        <div className="page-rail flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="min-w-0">
             <p
               className={`text-xs font-semibold text-neutral-500 mb-3 ${
                 locale === 'zh' ? 'tracking-[0.12em]' : 'tracking-[0.22em] uppercase'
@@ -194,74 +179,24 @@ export default function JournalsContent({
             >
               {t['hero.subtitle']}
             </p>
-            <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-neutral-900 mb-4">
+            <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-neutral-900 mb-3">
               {t['hero.title']}
             </h1>
             <p className="text-base text-neutral-500 max-w-xl leading-relaxed">{t['hero.body']}</p>
             {t['hero.meta'] ? (
               <p className="mt-2 text-sm tabular-nums text-neutral-500">{t['hero.meta']}</p>
             ) : null}
-            <div className="mt-6">
-              <JournalDownloadLink
-                href={CAPTAINS_DIARY_PDF_URL}
-                label={t['hero.download']}
-                hint={t['hero.downloadHint']}
-                className="max-w-full flex-wrap rounded-full border border-neutral-300 px-5 py-2.5 text-sm font-medium text-neutral-700 hover:border-neutral-900 hover:text-neutral-900"
-              />
-            </div>
+          </div>
+          <div className="lg:shrink-0 lg:pb-1">
+            <JournalDownloadLink
+              href={CAPTAINS_DIARY_PDF_URL}
+              label={t['hero.download']}
+              hint={t['hero.downloadHint']}
+              className="max-w-full flex-wrap rounded-full border border-neutral-300 bg-surface-card px-5 py-2.5 text-sm font-medium text-neutral-700 hover:border-neutral-900 hover:text-neutral-900"
+            />
           </div>
         </div>
       </section>
-
-      {/* 已发布的站内双语深度纪实 —— 纯站内链接、无图片，不计入语雀卡片数 */}
-      {featuredReports.length > 0 && (
-        <section className="pb-8">
-          <div className="page-rail flex flex-col gap-4">
-            {featuredReports.map((report) => (
-              <a
-                key={report.slug}
-                href={localePath(`/journals/${report.slug}`, locale)}
-                className={`group block cursor-pointer rounded-xl border border-surface-warm-border border-l-4 border-l-brand bg-surface-warm/70 px-6 py-5 transition-colors duration-200 hover:border-neutral-400 hover:border-l-brand-dark ${FOCUS_RING}`}
-              >
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500">
-                  <span
-                    className={`font-semibold text-brand-dark ${
-                      locale === 'zh' ? 'tracking-[0.08em]' : 'tracking-[0.14em] uppercase'
-                    }`}
-                  >
-                    {t['featured.label']}
-                  </span>
-                  <span className="tabular-nums">
-                    {report.cityLabel}
-                    {' · '}
-                    {formatYuqueJournalDate(report.date, locale)}
-                  </span>
-                </div>
-                <h2 className="mt-2 text-xl font-bold text-neutral-900 leading-snug">
-                  {report.title}
-                </h2>
-                <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-neutral-600">
-                  {report.excerpt}
-                </p>
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs">
-                  {report.activities.length > 0 ? (
-                    <span className="text-neutral-500">{report.activities.join(' · ')}</span>
-                  ) : (
-                    <span />
-                  )}
-                  <span className="inline-flex items-center gap-1 font-semibold text-neutral-900 transition-colors duration-200 group-hover:text-brand-dark">
-                    <span>{t['featured.read']}</span>
-                    <ArrowRight
-                      className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </span>
-                </div>
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
 
       <section
         className={`sticky ${navHidden ? 'top-0' : 'top-[64px]'} z-40 border-t border-neutral-200 border-b border-neutral-300 bg-surface-card py-4 shadow-xs`}
