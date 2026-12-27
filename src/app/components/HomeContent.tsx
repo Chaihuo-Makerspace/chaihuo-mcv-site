@@ -9,7 +9,6 @@ const Slider = (
 import 'slick-carousel/slick/slick.css';
 import 'slick-carousel/slick/slick-theme.css';
 import { ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
-import { CAPTAINS_DIARY_PDF_URL } from '@/config/downloads';
 import { PROJECT_PLANNED_DAYS } from '@/config/project';
 import expeditionConfig from '@/data/expedition-config.json';
 import { daysOnRoad } from '@/features/route-map/expedition-timeline';
@@ -28,7 +27,6 @@ import {
   springTransition,
   stagger,
 } from '../components/motion';
-import JournalDownloadLink from './JournalDownloadLink';
 import LiveVideos, { type LiveVideo } from './LiveVideos';
 import RoleTimeline from './RoleTimeline';
 
@@ -437,11 +435,6 @@ export default function HomeContent({
                     .replace('{workshops}', String(workshops))}
                 </span>
               </div>
-              <JournalDownloadLink
-                href={CAPTAINS_DIARY_PDF_URL}
-                label={t['status.downloadDiary']}
-                className="shrink-0 whitespace-nowrap rounded-full border border-brand/50 bg-brand/10 px-4 py-2 lg:py-1.5 text-xs xl:text-sm font-medium text-brand hover:border-brand hover:bg-brand hover:text-brand-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-surface-dark"
-              />
             </div>
           ) : (
             <div className="page-rail py-3.5 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm">
@@ -964,15 +957,6 @@ export default function HomeContent({
                 {t['cta.explore']}
                 <ArrowRight className="w-4 h-4" />
               </motion.a>
-              {/* 下载入口：文案较长，窄屏允许换行，避免撑出横向溢出 */}
-              <motion.div {...buttonPress} className="inline-flex max-w-full">
-                <JournalDownloadLink
-                  href={CAPTAINS_DIARY_PDF_URL}
-                  label={t['cta.download']}
-                  hint={t['cta.downloadHint']}
-                  className="max-w-full flex-wrap border border-neutral-300 text-neutral-700 px-6 py-3 rounded-full hover:border-brand hover:text-brand text-sm font-medium"
-                />
-              </motion.div>
               <motion.a
                 href={localePath('/guide', locale)}
                 className="inline-flex items-center gap-2 border border-neutral-300 text-neutral-700 px-6 py-3 rounded-full hover:border-brand hover:text-brand transition-colors duration-200 cursor-pointer text-sm font-medium whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
