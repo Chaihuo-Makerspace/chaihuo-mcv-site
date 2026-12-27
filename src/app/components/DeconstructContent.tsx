@@ -360,7 +360,7 @@ export default function DeconstructContent({
               >
                 {isActiveVessel ? t['hero.body'] : displayedVessel.tagline}
               </motion.p>
-              {isActiveVessel && activeExpeditionId && (
+              {vessels.length > 1 && isActiveVessel && activeExpeditionId && (
                 <motion.div className="mt-5" variants={fadeUp} transition={springTransition}>
                   <a
                     href={localePath(`/expeditions/${activeExpeditionId}`, locale)}

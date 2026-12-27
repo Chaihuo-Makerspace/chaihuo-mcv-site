@@ -421,8 +421,8 @@ export default function HomeContent({
         {/* 实时任务状态条 — hero 图片之后,独立一条 */}
         <div className="bg-surface-dark text-white">
           {isFinale && finaleEnd ? (
-            <div className="page-rail py-3.5 lg:py-3 flex flex-col items-center gap-y-2.5 lg:flex-row lg:items-center lg:justify-between lg:gap-x-6 text-sm">
-              <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-3 gap-y-1.5 min-w-0">
+            <div className="page-rail py-3.5 lg:py-3 flex flex-col items-center gap-y-2.5 lg:flex-row lg:items-center lg:justify-center lg:gap-x-6 text-sm">
+              <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 min-w-0">
                 <div className="inline-flex items-center gap-2.5 shrink-0">
                   <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-bold text-brand-foreground">
                     {t['status.finaleBadge']}
@@ -434,7 +434,7 @@ export default function HomeContent({
                 <span className="hidden md:inline text-white/25" aria-hidden="true">
                   ·
                 </span>
-                <span className="text-xs xl:text-sm text-white/70 tabular-nums text-center text-balance lg:text-left">
+                <span className="text-xs xl:text-sm text-white/70 tabular-nums text-center text-balance">
                   {t['status.finaleStats']
                     .replace('{days}', String(finaleDays))
                     .replace('{km}', kmLabel)
@@ -443,14 +443,6 @@ export default function HomeContent({
                     .replace('{workshops}', String(workshops))}
                 </span>
               </div>
-              {activeExpeditionId && (
-                <a
-                  href={localePath(`/expeditions/${activeExpeditionId}`, locale)}
-                  className="shrink-0 whitespace-nowrap rounded-full border border-white/25 px-3.5 py-2 lg:py-1.5 text-xs xl:text-sm font-medium text-white/85 hover:border-brand hover:text-brand transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface-dark"
-                >
-                  {t['status.viewArchive']}
-                </a>
-              )}
             </div>
           ) : (
             <div className="page-rail py-3.5 flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-sm">
