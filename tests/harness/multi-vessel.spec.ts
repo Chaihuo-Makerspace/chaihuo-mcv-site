@@ -9,13 +9,11 @@ const readJson = <T>(relativePath: string): T =>
 
 const boardings = readJson<Array<{ crewId: string }>>('../../src/data/boardings.json');
 const team = readJson<Array<{ id: string; contribution?: string }>>('../../src/data/team.json');
-const equipment = readJson<Array<{ items: unknown[] }>>('../../src/data/equipment.json');
 const yuqueJournals = readJson<{ journals: unknown[] }>('../../src/data/yuque-journals.json');
 const expeditions = readJson<Expedition[]>('../../src/data/expeditions.json');
 
 const boarded = new Set(boardings.map((b) => b.crewId));
 const expectedCrewCount = team.filter((m) => m.contribution && boarded.has(m.id)).length;
-const expectedEquipmentCount = equipment.reduce((sum, cat) => sum + cat.items.length, 0);
 
 const archiveRoutes = [
   { path: '/expeditions/prometheus-2026', locale: 'zh' as const },
@@ -55,11 +53,6 @@ for (const route of archiveRoutes) {
     const specs = page.getByTestId('expedition-vessel-specs');
     await expect(specs).toContainText('430 km');
     await expect(specs).toContainText('275 TOPS');
-
-    const manifestItems = page
-      .getByTestId('expedition-equipment-manifest')
-      .locator('[data-equipment-item]');
-    await expect(manifestItems).toHaveCount(expectedEquipmentCount);
 
     const crewArchive = page.locator('#crew-archive');
     await crewArchive.scrollIntoViewIfNeeded();

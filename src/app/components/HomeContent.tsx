@@ -90,12 +90,6 @@ interface PartnerItem {
   logo?: string;
 }
 
-interface EquipmentCategory {
-  id: string;
-  title: string;
-  items: Array<{ name: string; spec: string }>;
-}
-
 interface Props {
   cities: HomeStop[];
   provinceCount?: number;
@@ -104,7 +98,6 @@ interface Props {
   press?: PressItem[];
   partners?: PartnerItem[];
   videos?: LiveVideo[];
-  equipment?: EquipmentCategory[];
   expeditions?: LocalizedExpedition[];
   activeExpeditionId?: string;
   archiveBarLabels?: { label: string; liveLabel: string; archivedLabel: string };
@@ -118,19 +111,16 @@ type HomeStop = ProjectableStop & {
 };
 
 const labCards: ReadonlyArray<{
-  equipmentId?: string;
   titleKey: string;
   descKey: string;
   image: string;
 }> = [
   {
-    equipmentId: 'ai-compute',
     titleKey: 'lab.aiTitle',
     descKey: 'lab.aiDesc',
     image: '/deconstruct/solutions/intelligent-video-analytics.jpg',
   },
   {
-    equipmentId: 'digital-fab',
     titleKey: 'lab.fabTitle',
     descKey: 'lab.fabDesc',
     image: '/deconstruct/notes/3d-scan.png',
@@ -150,7 +140,6 @@ export default function HomeContent({
   press = [],
   partners = [],
   videos = [],
-  equipment = [],
   expeditions = [],
   activeExpeditionId,
   archiveBarLabels,
@@ -158,10 +147,6 @@ export default function HomeContent({
   t,
 }: Props) {
   const eyebrowTracking = locale === 'zh' ? 'tracking-[0.12em]' : 'tracking-[0.22em] uppercase';
-  const equipmentById = useMemo(
-    () => new Map(equipment.map((category) => [category.id, category])),
-    [equipment],
-  );
   const sortedCities = useMemo(() => [...cities].sort((a, b) => a.order - b.order), [cities]);
   const officialCities = useMemo(
     () => sortedCities.filter((city) => !isRouteOnlyCity(city)),
@@ -894,53 +879,30 @@ export default function HomeContent({
               whileInView="visible"
               viewport={defaultViewport}
             >
-              {labCards.map((card) => {
-                const category = card.equipmentId ? equipmentById.get(card.equipmentId) : undefined;
-                const specs = category?.items ?? [];
-                return (
-                  <motion.div
-                    key={card.titleKey}
-                    className="flex flex-col bg-surface-card rounded-xl overflow-hidden shadow-sm border border-neutral-300 hover:shadow-md transition-shadow duration-200"
-                    variants={fadeUp}
-                    whileHover={{ y: -4 }}
-                    transition={springTransition}
-                  >
-                    <div className="aspect-[16/10] bg-neutral-100 overflow-hidden">
-                      <img
-                        src={card.image}
-                        alt={t[card.titleKey]}
-                        loading="lazy"
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <div className="p-6 flex flex-1 flex-col">
-                      <h3 className="text-xl md:text-2xl font-semibold mb-3 text-neutral-900">
-                        {t[card.titleKey]}
-                      </h3>
-                      <p className="text-sm leading-relaxed text-neutral-600">{t[card.descKey]}</p>
-                      {specs.length > 0 && (
-                        <ul
-                          className="mt-auto pt-4 flex flex-wrap gap-1.5"
-                          aria-label={category?.title}
-                        >
-                          {specs.map((item) => (
-                            <li
-                              key={item.name}
-                              className="max-w-full rounded-md border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-[11px] leading-snug text-neutral-700"
-                            >
-                              <span className="font-medium text-neutral-900">{item.name}</span>
-                              <span className="mx-1 text-neutral-300" aria-hidden="true">
-                                ·
-                              </span>
-                              <span className="font-mono text-neutral-500">{item.spec}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                    </div>
-                  </motion.div>
-                );
-              })}
+              {labCards.map((card) => (
+                <motion.div
+                  key={card.titleKey}
+                  className="flex flex-col bg-surface-card rounded-xl overflow-hidden shadow-sm border border-neutral-300 hover:shadow-md transition-shadow duration-200"
+                  variants={fadeUp}
+                  whileHover={{ y: -4 }}
+                  transition={springTransition}
+                >
+                  <div className="aspect-[16/10] bg-neutral-100 overflow-hidden">
+                    <img
+                      src={card.image}
+                      alt={t[card.titleKey]}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="p-6 flex flex-1 flex-col">
+                    <h3 className="text-xl md:text-2xl font-semibold mb-3 text-neutral-900">
+                      {t[card.titleKey]}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-neutral-600">{t[card.descKey]}</p>
+                  </div>
+                </motion.div>
+              ))}
             </motion.div>
 
             <div className="mt-12 flex justify-center">

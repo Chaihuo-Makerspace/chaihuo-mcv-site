@@ -5,7 +5,6 @@ import ExpeditionArchiveContent from '@/app/components/ExpeditionArchiveContent'
 import type { LiveVideo } from '@/app/components/LiveVideos';
 import { timelineEndFor } from '@/config/project';
 import boardingsData from '@/data/boardings.json';
-import equipmentData from '@/data/equipment.json';
 import videosData from '@/data/live-videos.json';
 import teamData from '@/data/team.json';
 import yuqueJournalsData from '@/data/yuque-journals.json';
@@ -68,16 +67,6 @@ const islandStops = stops.map((stop) => ({
   lng: stop.lng,
   lat: stop.lat,
   altitude: stop.altitude,
-}));
-
-const equipment = equipmentData.map((category) => ({
-  id: category.id,
-  icon: category.icon,
-  title: localize(category, ['title'], locale).title,
-  items: category.items.map((item) => {
-    const loc = localize(item, ['name', 'spec'], locale);
-    return { name: loc.name, spec: loc.spec };
-  }),
 }));
 
 const videos = videosData.videos.map((video) =>
@@ -192,7 +181,6 @@ const pageDescription = t['meta.description']
     stops={islandStops}
     originLabel={originLabel}
     metrics={metrics}
-    equipment={equipment}
     timeline={timeline}
     videos={videos}
     locale={locale}

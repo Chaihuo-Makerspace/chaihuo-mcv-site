@@ -5,7 +5,6 @@ import HomeContent from '@/app/components/HomeContent';
 import type { LiveVideo } from '@/app/components/LiveVideos';
 import { PROJECT_START, timelineEndFor } from '@/config/project';
 import boardingsData from '@/data/boardings.json';
-import equipmentData from '@/data/equipment.json';
 import heroesData from '@/data/heroes.json';
 import videosData from '@/data/live-videos.json';
 import partnersData from '@/data/partners.json';
@@ -85,16 +84,6 @@ const videos = videosData.videos.map((video) =>
     locale,
   ),
 ) as LiveVideo[];
-
-// Mobile AI lab hardware specs (shared with /deconstruct via equipment.json)
-const equipment = equipmentData.map((category) => ({
-  id: category.id,
-  title: localize(category, ['title'], locale).title,
-  items: category.items.map((item) => {
-    const localized = localize(item, ['name', 'spec'], locale);
-    return { name: localized.name, spec: localized.spec };
-  }),
-}));
 
 // Island payload:HomeContent/RoutePreview 只读地图几何,
 // 事件/人物/散文等完整 Stop 数据不出服务端(timeline legs 仍用完整 cities)
@@ -226,7 +215,6 @@ const projectJsonLd = {
     press={press}
     partners={partners}
     videos={videos}
-    equipment={equipment}
     expeditions={publicExpeditions}
     activeExpeditionId={activeExpedition.id}
     archiveBarLabels={archiveBarLabels}

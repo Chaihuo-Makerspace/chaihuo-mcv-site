@@ -6,7 +6,6 @@ import {
   ChevronRight,
   CircuitBoard,
   Cpu,
-  Factory,
   GraduationCap,
   HeartHandshake,
   type LucideIcon,
@@ -85,18 +84,6 @@ interface TechModule {
   proofStop?: ProofStopRef | null;
 }
 
-interface EquipmentItem {
-  name: string;
-  spec: string;
-}
-
-interface EquipmentCategory {
-  id: string;
-  icon: string;
-  title: string;
-  items: EquipmentItem[];
-}
-
 interface CompanionInfo {
   id: string;
   name: string;
@@ -139,7 +126,6 @@ interface Props {
   archiveLinkLabel: string;
   vesselSwitcherLabel: string;
   techModules: TechModule[];
-  equipment: EquipmentCategory[];
   companion: CompanionInfo;
   courses: Course[];
   directions: CocreationItem[];
@@ -155,7 +141,6 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Cpu,
   Bot,
   Camera,
-  Factory,
   Mic,
   RadioTower,
   Thermometer,
@@ -289,7 +274,6 @@ export default function DeconstructContent({
   archiveLinkLabel,
   vesselSwitcherLabel,
   techModules,
-  equipment,
   companion,
   courses,
   directions,
@@ -331,19 +315,21 @@ export default function DeconstructContent({
               >
                 {t['hero.subtitle']}
               </motion.p>
-              <motion.div
-                className="mb-4 flex flex-wrap items-center justify-center gap-2.5"
-                variants={fadeUp}
-                transition={springTransition}
-              >
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-300 bg-surface-card px-3 py-1 text-xs font-medium text-neutral-700">
-                  <span className="font-mono text-brand-dark">{displayedVessel.unitCode}</span>
-                  <span className="text-neutral-300" aria-hidden="true">
-                    ·
+              {vessels.length > 1 && (
+                <motion.div
+                  className="mb-4 flex flex-wrap items-center justify-center gap-2.5"
+                  variants={fadeUp}
+                  transition={springTransition}
+                >
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-300 bg-surface-card px-3 py-1 text-xs font-medium text-neutral-700">
+                    <span className="font-mono text-brand-dark">{displayedVessel.unitCode}</span>
+                    <span className="text-neutral-300" aria-hidden="true">
+                      ·
+                    </span>
+                    <span>{displayedVessel.carrierLabel}</span>
                   </span>
-                  <span>{displayedVessel.carrierLabel}</span>
-                </span>
-              </motion.div>
+                </motion.div>
+              )}
               <motion.h1
                 className="text-4xl md:text-5xl font-bold tracking-tight text-neutral-900 mb-4"
                 variants={fadeUp}
@@ -515,57 +501,6 @@ export default function DeconstructContent({
                 );
               })}
             </motion.div>
-
-            {/* 整车装备清单（扁平编辑排版，无嵌套卡片） */}
-            {equipment.length > 0 && (
-              <div className="mt-20 pt-16 border-t border-neutral-200/80">
-                <SectionHeading
-                  eyebrow={t['equipment.eyebrow']}
-                  title={t['equipment.title']}
-                  subtitle={t['equipment.subtitle']}
-                  locale={locale}
-                />
-                <div
-                  className={`grid grid-cols-1 ${
-                    equipment.length === 2
-                      ? 'md:grid-cols-2 gap-10 lg:gap-16 max-w-4xl mx-auto'
-                      : 'md:grid-cols-3 gap-10'
-                  }`}
-                >
-                  {equipment.map((category) => {
-                    const CategoryIcon = ICON_MAP[category.icon] ?? Cpu;
-                    return (
-                      <div key={category.id}>
-                        <div className="flex items-center gap-2.5 pb-3 border-b border-neutral-300">
-                          <CategoryIcon
-                            className="w-4 h-4 text-brand-dark shrink-0"
-                            aria-hidden="true"
-                          />
-                          <h3 className="text-base font-semibold text-neutral-900">
-                            {category.title}
-                          </h3>
-                        </div>
-                        <ul className="divide-y divide-neutral-200/80">
-                          {category.items.map((item) => (
-                            <li
-                              key={item.name}
-                              className="py-3 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-3"
-                            >
-                              <span className="text-sm font-medium text-neutral-900 shrink-0">
-                                {item.name}
-                              </span>
-                              <span className="font-mono text-xs text-neutral-600 sm:text-right">
-                                {item.spec}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
 
             {/* 具身智能伙伴条（companion.json） */}
             {companion && (

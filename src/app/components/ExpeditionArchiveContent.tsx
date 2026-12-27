@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Cpu, Factory, type LucideIcon, MapPin, Wrench } from 'lucide-react';
+import { ArrowRight, BookOpen, MapPin, Wrench } from 'lucide-react';
 import { MotionConfig } from 'motion/react';
 import { MAP_BG } from '@/features/route-map/map-style';
 import RoutePreview from '@/features/route-map/RoutePreview';
@@ -44,13 +44,6 @@ interface TimelineData {
   archive: CrewArchiveData;
 }
 
-interface EquipmentCategory {
-  id: string;
-  icon: string;
-  title: string;
-  items: Array<{ name: string; spec: string }>;
-}
-
 interface ExpeditionArchiveContentProps {
   expedition: LocalizedExpedition;
   allExpeditions: LocalizedExpedition[];
@@ -66,18 +59,12 @@ interface ExpeditionArchiveContentProps {
     workshops?: number;
     journals: number;
   };
-  equipment: EquipmentCategory[];
   timeline: TimelineData;
   videos: LiveVideo[];
   locale: Locale;
   t: Record<string, string>;
   homeT: Record<string, string>;
 }
-
-const EQUIPMENT_ICON_MAP: Record<string, LucideIcon> = {
-  Cpu,
-  Factory,
-};
 
 function formatTemplate(template: string, vars: Record<string, string | number>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => String(vars[key] ?? ''));
@@ -95,7 +82,6 @@ export default function ExpeditionArchiveContent({
   stops,
   originLabel,
   metrics,
-  equipment,
   timeline,
   videos,
   locale,
@@ -118,7 +104,6 @@ export default function ExpeditionArchiveContent({
     stops.filter((stop) => !stop.routeOnly).length > 0 &&
     stops.filter((stop) => !stop.routeOnly).every((stop) => stop.visited);
 
-  const equipmentItemCount = equipment.reduce((sum, category) => sum + category.items.length, 0);
   const numberLocale = locale === 'en' ? 'en-US' : 'zh-CN';
 
   const metricItems: Array<{ id: string; value: string; label: string }> = [
@@ -382,60 +367,6 @@ export default function ExpeditionArchiveContent({
                 </div>
               ))}
             </div>
-
-            {equipment.length > 0 && (
-              <div className="mt-16 pt-12 border-t border-neutral-200">
-                <div className="mb-8">
-                  <h3 className="text-xl md:text-2xl font-bold text-neutral-900">
-                    {t['vessel.equipmentTitle']}
-                  </h3>
-                  <p className="mt-2 text-sm text-neutral-500">
-                    {formatTemplate(t['vessel.equipmentSubtitle'], { count: equipmentItemCount })}
-                  </p>
-                </div>
-                <div
-                  data-testid="expedition-equipment-manifest"
-                  className={`grid grid-cols-1 ${
-                    equipment.length === 2
-                      ? 'md:grid-cols-2 gap-10 lg:gap-16'
-                      : 'md:grid-cols-3 gap-10'
-                  }`}
-                >
-                  {equipment.map((category) => {
-                    const CategoryIcon = EQUIPMENT_ICON_MAP[category.icon] ?? Cpu;
-                    return (
-                      <div key={category.id}>
-                        <div className="flex items-center gap-2.5 pb-3 border-b border-neutral-300">
-                          <CategoryIcon
-                            className="w-4 h-4 text-brand-dark shrink-0"
-                            aria-hidden="true"
-                          />
-                          <h4 className="text-base font-semibold text-neutral-900">
-                            {category.title}
-                          </h4>
-                        </div>
-                        <ul className="divide-y divide-neutral-200/80">
-                          {category.items.map((item) => (
-                            <li
-                              key={item.name}
-                              data-equipment-item
-                              className="py-3 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 sm:gap-3"
-                            >
-                              <span className="text-sm font-medium text-neutral-900 shrink-0">
-                                {item.name}
-                              </span>
-                              <span className="font-mono text-xs text-neutral-600 sm:text-right">
-                                {item.spec}
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
           </div>
         </section>
 

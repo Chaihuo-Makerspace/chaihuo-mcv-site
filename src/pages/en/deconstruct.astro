@@ -6,7 +6,6 @@ import DeconstructContent from '@/app/components/DeconstructContent';
 import cocreationData from '@/data/cocreation.json';
 import companionData from '@/data/companion.json';
 import coursesData from '@/data/courses.json';
-import equipmentData from '@/data/equipment.json';
 import solutionsData from '@/data/solutions.json';
 import techModulesData from '@/data/tech-modules.json';
 import { loadLocalizedStops } from '@/features/route-map/stops-loader';
@@ -91,16 +90,6 @@ const techModules = techModulesData.map((mod) => {
   };
 });
 
-const equipment = equipmentData.map((category) => ({
-  id: category.id,
-  icon: category.icon,
-  title: localize(category, ['title'], locale).title,
-  items: category.items.map((item) => {
-    const loc = localize(item, ['name', 'spec'], locale);
-    return { name: loc.name, spec: loc.spec };
-  }),
-}));
-
 const localizedCompanion = localize(companionData, ['name', 'bio'], locale);
 const companion = {
   id: companionData.id,
@@ -144,7 +133,6 @@ const courses = coursesData.map((course) => {
     archiveLinkLabel={expT['deconstruct.archiveLink']}
     vesselSwitcherLabel={expT['vessel.switcherLabel']}
     techModules={techModules}
-    equipment={equipment}
     companion={companion}
     courses={courses}
     directions={directions}
