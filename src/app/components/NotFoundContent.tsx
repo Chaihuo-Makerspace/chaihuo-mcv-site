@@ -10,8 +10,12 @@ interface NotFoundContentProps {
 export default function NotFoundContent({ locale, t }: NotFoundContentProps) {
   return (
     <div className="bg-surface">
-      <div className="max-w-2xl mx-auto px-6 py-24 md:py-32 text-center">
-        <p className="text-xs font-bold tracking-[0.3em] text-brand-dark uppercase">
+      <div className="max-w-2xl mx-auto px-6 pt-32 pb-24 md:pt-40 md:pb-32 text-center">
+        <p
+          className={`text-xs font-bold text-brand-dark ${
+            locale === 'zh' ? 'tracking-[0.12em]' : 'tracking-[0.22em] uppercase'
+          }`}
+        >
           {t['code.label']}
         </p>
         <h1 className="mt-6 text-4xl md:text-5xl font-bold text-neutral-900">{t.heading}</h1>
@@ -29,14 +33,14 @@ export default function NotFoundContent({ locale, t }: NotFoundContentProps) {
         <div className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4">
           <a
             href={localePath('/', locale)}
-            className="inline-flex items-center gap-2 bg-neutral-900 text-white px-6 py-3 rounded-sm hover:bg-brand hover:text-brand-foreground transition-colors duration-200 cursor-pointer text-sm font-medium"
+            className="inline-flex items-center gap-2 bg-neutral-900 text-white px-6 py-3 rounded-full hover:bg-brand hover:text-brand-foreground transition-colors duration-200 cursor-pointer text-sm font-medium"
           >
             <ArrowLeft className="w-4 h-4" />
             {t['cta.home']}
           </a>
           <a
             href={localePath('/route', locale)}
-            className="inline-flex items-center gap-2 border border-neutral-300 text-neutral-900 px-6 py-3 rounded-sm hover:border-neutral-900 transition-colors duration-200 cursor-pointer text-sm font-medium"
+            className="inline-flex items-center gap-2 border border-neutral-300 text-neutral-900 px-6 py-3 rounded-full hover:border-neutral-900 transition-colors duration-200 cursor-pointer text-sm font-medium"
           >
             <Route className="w-4 h-4" />
             {t['cta.route']}

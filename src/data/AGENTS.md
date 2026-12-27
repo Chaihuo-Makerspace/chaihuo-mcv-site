@@ -17,7 +17,9 @@
 
 ## 人工数据
 
-`team.json`、`boardings.json`、`equipment.json`、`faq.json`、`partners.json`、`heroes.json`、`press.json`、timeline/config 和 override 文件在仓库内维护。
+`team.json`、`boardings.json`、`vessels.json`、`expeditions.json`、`faq.json`、`partners.json`、`heroes.json`、`press.json`、timeline/config 和 override 文件在仓库内维护。`equipment.json` 当前为空数组 `[]`（schema 与校验仍保留空集合，公共页面不再读取）。
+
+`yuque-journals.json` 直接驱动 `/journals`（无站内详情页）、`journalsIndexJsonLd` 和 `llms.txt` 语雀索引。
 
 - 修改前搜索 id 的所有消费者和校验；stable id 不随显示名变化。
 - 面向访客的字段同时维护 `_en`，并确认 `src/content.config.ts` 或本地类型覆盖新字段。

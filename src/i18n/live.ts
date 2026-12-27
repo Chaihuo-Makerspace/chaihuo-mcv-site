@@ -4,6 +4,7 @@ const live: Record<Locale, Record<string, string>> = {
   zh: {
     title: '实时视角',
     description: '普罗米修斯号的车载视角，保留环中国旅途中的抓拍与精选瞬间。',
+    'hero.subtitle': '车载镜头归档',
     'hero.title': '基地车 · 实时视角',
     'hero.body':
       '透过普罗米修斯号的车载镜头，回看环中国旅途中的风景。这里保留最近一帧与沿途精选瞬间。',
@@ -42,6 +43,7 @@ const live: Record<Locale, Record<string, string>> = {
     title: 'Live View',
     description:
       'The view from the Prometheus onboard camera, preserving captures and selected moments from the journey around China.',
+    'hero.subtitle': 'Onboard Camera Archive',
     'hero.title': 'Prometheus · Live View',
     'hero.body':
       'Revisit the journey around China through the onboard camera of Prometheus. The latest frame and selected moments from the road are preserved here.',

@@ -23,6 +23,10 @@ export default function RoutePreview({ cities, ariaLabel }: Props) {
   const projected = useMemo(() => projectCities(cities), [cities]);
   const segments = useMemo(() => buildCityLines(projected), [projected]);
 
+  // Visible stops & finale detection (all stops visited => static Start/Finish state)
+  const visible = useMemo(() => projected.filter((c) => !isRouteOnlyCity(c)), [projected]);
+  const isFinale = visible.length > 0 && visible.every((c) => c.visited);
+
   // Find current city (last visited)
   const current = useMemo(() => currentCity(projected), [projected]);
 
@@ -127,7 +131,7 @@ export default function RoutePreview({ cities, ariaLabel }: Props) {
                   <circle cx={x} cy={y} r="7" fill="none" stroke="#8a8172" strokeOpacity="0.25" />
                 </>
               )}
-              {isCurrent && (
+              {isCurrent && !isFinale && (
                 <motion.circle
                   cx={x}
                   cy={y}

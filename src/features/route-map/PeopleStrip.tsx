@@ -31,13 +31,20 @@ export default function PeopleStrip({
             data-people-card="true"
             className="flex items-start gap-3 rounded-xl border border-surface-warm-border/50 bg-surface-warm/60 p-2.5"
           >
-            {p.image && (
+            {p.image ? (
               <img
                 src={p.image}
                 alt={name}
                 loading="lazy"
                 className="h-10 w-10 flex-shrink-0 rounded-full object-cover"
               />
+            ) : (
+              <span
+                aria-hidden="true"
+                className="h-10 w-10 flex-shrink-0 rounded-full bg-brand/15 border border-brand/30 text-brand-dark font-bold text-sm flex items-center justify-center"
+              >
+                {Array.from(name.trim())[0]?.toUpperCase() ?? ''}
+              </span>
             )}
             <div className="min-w-0">
               <div className="flex items-baseline gap-2">

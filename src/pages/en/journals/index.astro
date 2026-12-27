@@ -2,19 +2,25 @@
 export const prerender = true;
 
 import JournalsContent from '@/app/components/JournalsContent';
+import yuqueJournalsData from '@/data/yuque-journals.json';
 import { expeditionStats } from '@/features/route-map/expedition-timeline';
 import { loadLocalizedStops } from '@/features/route-map/stops-loader';
 import type { Locale } from '@/i18n/index';
 import journalsDict from '@/i18n/journals';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { createDerivativeResolver } from '@/lib/derivatives';
-import yuqueJournalsData from '@/data/yuque-journals.json';
+import { formatYuqueCardTitle } from '@/lib/journal-card';
+import { formatProvinceLabel } from '@/lib/provinces';
+import { DEFAULT_SCENE, isSceneId, sceneLabel } from '@/lib/scenes.mjs';
+import { journalsIndexJsonLd } from '@/lib/seo';
 
 const locale = (Astro.currentLocale ?? 'en') as Locale;
 const dict = journalsDict[locale];
 
 // 行程总览的数字从 stops 与 expedition-config 计算，不写死在字典里
-const stats = expeditionStats(await loadLocalizedStops(locale), []);
+const stops = await loadLocalizedStops(locale);
+const stopById = new Map(stops.map((s) => [s.id, s]));
+const stats = expeditionStats(stops, []);
 const t: Record<string, string> = {
   ...dict,
   'hero.meta': dict['hero.meta']
@@ -29,17 +35,44 @@ const t: Record<string, string> = {
 // 派生图缺失时回退 960px 原图，dev 首次启动或 CI 漏跑都不会瞎掉。
 const coverCard = createDerivativeResolver('/yuque-journals/card');
 
-// Island payload：只带卡片真正渲染的字段（slug / city / updatedAt 不下发）
-const yuqueCards = yuqueJournalsData.journals.map((j) => ({
-  id: j.id,
-  title: j.title,
-  date: j.date,
-  href: j.href,
-  coverImage: j.coverImage ? coverCard(j.coverImage) : null,
-  category: j.category,
-}));
+// Island payload：带卡片渲染与筛选所需字段
+const yuqueCards = yuqueJournalsData.journals.map((j) => {
+  const stop = stopById.get(j.city);
+  return {
+    id: j.id,
+    title: j.title,
+    date: j.date,
+    href: j.href,
+    coverImage: j.coverImage ? coverCard(j.coverImage) : null,
+    category: j.category,
+    cityId: stop?.id ?? null,
+    cityLabel: stop?.label ?? null,
+    provinceLabel: formatProvinceLabel(stop?.province, locale) || null,
+  };
+});
+
+const pageUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://mcv.chaihuo.org').href;
+const jsonLd = journalsIndexJsonLd({
+  pageUrl,
+  title: t['title'],
+  description: t['description'],
+  locale,
+  sourceUrl: yuqueJournalsData.source?.url,
+  items: yuqueJournalsData.journals.map((j) => {
+    const stop = stopById.get(j.city);
+    const category = isSceneId(j.category) ? j.category : DEFAULT_SCENE;
+    return {
+      title: formatYuqueCardTitle(j.title),
+      url: j.href,
+      date: j.date,
+      cityLabel: stop?.label ?? null,
+      coverImage: j.coverImage,
+      sceneLabel: sceneLabel(locale, category),
+    };
+  }),
+});
 ---
 
-<BaseLayout title={t['title']} description={t['description']}>
+<BaseLayout title={t['title']} description={t['description']} jsonLd={jsonLd}>
   <JournalsContent client:idle yuqueJournals={yuqueCards} locale={locale} t={t} />
 </BaseLayout>

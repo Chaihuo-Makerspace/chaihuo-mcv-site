@@ -19,6 +19,7 @@ import StoryRiver from '@/features/route-map/StoryRiver';
 import type { ThemeType } from '@/features/route-map/theme';
 import { currentCity, isRouteOnlyCity, type RouteCity } from '@/features/route-map/types';
 import type { Locale } from '@/i18n/index';
+import type { StopCrewMember } from '@/lib/stop-crew';
 
 interface SerializedJournal {
   slug: string;
@@ -36,6 +37,7 @@ interface SerializedJournal {
 interface Props {
   cities: RouteCity[];
   journals: SerializedJournal[];
+  crewByCity?: Record<string, StopCrewMember[]>;
   locale?: Locale;
   t: Record<string, string>;
 }
@@ -50,7 +52,7 @@ const FIT_PADDING_WITH_PANEL = { top: 130, bottom: 40, left: 56, right: 400 };
 const FIT_PADDING_COLLAPSED = { top: 130, bottom: 40, left: 56, right: 80 };
 const FIT_PADDING_NO_PANEL = { top: 130, bottom: 40, left: 56, right: 56 };
 
-export default function RouteContent({ cities, journals, locale = 'zh', t }: Props) {
+export default function RouteContent({ cities, journals, crewByCity, locale = 'zh', t }: Props) {
   const sortedCities = useMemo(() => [...cities].sort((a, b) => a.order - b.order), [cities]);
   // Themes come from journal 场景, attached here so both the chip counts AND the
   // map's theme lens read the same per-city themes (the raw stops carry none).
@@ -125,6 +127,20 @@ export default function RouteContent({ cities, journals, locale = 'zh', t }: Pro
     setSelectedCityId(null);
     setIsPanelCollapsed(false);
   }, []);
+
+  // Support deep links like /route?city=liuzhou on mount and history navigation.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const syncCityFromUrl = () => {
+      const cityParam = new URLSearchParams(window.location.search).get('city');
+      if (cityParam && visibleCities.some((c) => c.id === cityParam)) {
+        handleCitySelect(cityParam, 'map');
+      }
+    };
+    syncCityFromUrl();
+    window.addEventListener('popstate', syncCityFromUrl);
+    return () => window.removeEventListener('popstate', syncCityFromUrl);
+  }, [visibleCities, handleCitySelect]);
 
   // Mobile drawer close path: no visible X until now, so give it Esc as well.
   useEffect(() => {
@@ -346,6 +362,7 @@ export default function RouteContent({ cities, journals, locale = 'zh', t }: Pro
                 onClose={clearSelection}
                 onCollapse={() => setIsPanelCollapsed(true)}
                 journals={journals}
+                crew={crewByCity?.[selectedCity.id]}
                 timeline={timeline}
                 cumulativeKm={selectedCity ? (cumulativeKm.get(selectedCity.id) ?? null) : null}
               />
@@ -490,6 +507,7 @@ export default function RouteContent({ cities, journals, locale = 'zh', t }: Pro
                 onSelectCity={handleCitySelect}
                 onClose={clearSelection}
                 journals={journals}
+                crew={crewByCity?.[selectedCity.id]}
                 timeline={timeline}
                 cumulativeKm={selectedCity ? (cumulativeKm.get(selectedCity.id) ?? null) : null}
               />

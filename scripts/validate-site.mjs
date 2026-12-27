@@ -20,54 +20,6 @@ function readJson(relativePath) {
   return JSON.parse(fs.readFileSync(path.join(root, relativePath), 'utf8'));
 }
 
-function stripQuotes(value) {
-  const trimmed = value.trim();
-  if (
-    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
-    (trimmed.startsWith("'") && trimmed.endsWith("'"))
-  ) {
-    return trimmed.slice(1, -1);
-  }
-  return trimmed;
-}
-
-function parseFrontmatter(filePath) {
-  const source = fs.readFileSync(filePath, 'utf8');
-  const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
-  check(Boolean(match), `${filePath}: missing frontmatter block`);
-  if (!match) return { data: {}, body: '' };
-
-  const data = {};
-  let currentArrayKey = null;
-  for (const rawLine of match[1].split('\n')) {
-    const line = rawLine.trimEnd();
-    if (!line.trim() || line.trimStart().startsWith('#')) continue;
-
-    const arrayItem = line.match(/^\s*-\s*(.*)$/);
-    if (arrayItem && currentArrayKey) {
-      data[currentArrayKey].push(stripQuotes(arrayItem[1]));
-      continue;
-    }
-
-    const keyValue = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
-    if (!keyValue) continue;
-
-    const [, key, rawValue] = keyValue;
-    if (rawValue === '') {
-      data[key] = [];
-      currentArrayKey = key;
-    } else if (rawValue === '[]') {
-      data[key] = [];
-      currentArrayKey = null;
-    } else {
-      data[key] = stripQuotes(rawValue);
-      currentArrayKey = null;
-    }
-  }
-
-  return { data, body: match[2] };
-}
-
 function loadTsModule(relativePath) {
   const filePath = path.join(root, relativePath);
   const source = fs.readFileSync(filePath, 'utf8');
@@ -85,9 +37,15 @@ function loadTsModule(relativePath) {
     {
       exports: module.exports,
       module,
-      // 只放行仓库内 `@/` 别名（如 i18n 读 @/config/project 的天数常量），同样转译加载
+      // 只放行仓库内 `@/` 别名（如 i18n 读 @/config/project -> @/lib/fleet -> @/data/*.json），同样转译加载
       require: (specifier) => {
-        if (specifier.startsWith('@/')) return loadTsModule(`src/${specifier.slice(2)}.ts`);
+        if (specifier.startsWith('@/')) {
+          const rel = `src/${specifier.slice(2)}`;
+          if (rel.endsWith('.json')) return readJson(rel);
+          if (fs.existsSync(path.join(root, `${rel}.ts`))) return loadTsModule(`${rel}.ts`);
+          if (fs.existsSync(path.join(root, `${rel}.json`))) return readJson(`${rel}.json`);
+          return loadTsModule(`${rel}.ts`);
+        }
         throw new Error(`${relativePath}: unexpected runtime import ${specifier}`);
       },
     },
@@ -196,7 +154,85 @@ function validateRouteMirrors() {
   }
 }
 
-function validateStructuredData() {
+function validateFleetRegistry() {
+  const vesselsPath = 'src/data/vessels.json';
+  const expeditionsPath = 'src/data/expeditions.json';
+  const validKinds = new Set(['vehicle', 'boat', 'bed', 'pod']);
+  const validStatuses = new Set(['live', 'archived', 'upcoming']);
+
+  const vessels = readJson(vesselsPath);
+  check(Array.isArray(vessels) && vessels.length > 0, `${vesselsPath}: must be a non-empty array`);
+  const vesselIds = Array.isArray(vessels) ? hasUniqueIds(vessels, vesselsPath) : new Set();
+
+  if (Array.isArray(vessels)) {
+    for (const vessel of vessels) {
+      const label = `${vesselsPath}:${vessel.id ?? '(no id)'}`;
+      check(/^[a-z0-9-]+$/.test(vessel.id ?? ''), `${label}: id must be kebab-case ascii`);
+      check(validKinds.has(vessel.kind), `${label}: invalid kind "${vessel.kind}"`);
+      check(Boolean(vessel.name), `${label}: missing name`);
+      check(Boolean(vessel.name_en), `${label}: missing name_en`);
+      check(Boolean(vessel.carrierLabel), `${label}: missing carrierLabel`);
+      check(Boolean(vessel.carrierLabel_en), `${label}: missing carrierLabel_en`);
+      check(
+        Boolean(vessel.heroImage) && publicAssetExists(vessel.heroImage),
+        `${label}: missing or invalid public heroImage ${vessel.heroImage}`,
+      );
+      check(
+        Array.isArray(vessel.specs) && vessel.specs.length > 0,
+        `${label}: specs must be a non-empty array`,
+      );
+      if (Array.isArray(vessel.specs)) {
+        hasUniqueIds(vessel.specs, `${label}.specs`);
+        for (const spec of vessel.specs) {
+          const specLabel = `${label}.specs:${spec.id ?? '(no id)'}`;
+          check(Boolean(spec.label), `${specLabel}: missing label`);
+          check(Boolean(spec.label_en), `${specLabel}: missing label_en`);
+          check(Boolean(spec.value), `${specLabel}: missing value`);
+        }
+      }
+    }
+  }
+
+  const expeditions = readJson(expeditionsPath);
+  check(
+    Array.isArray(expeditions) && expeditions.length > 0,
+    `${expeditionsPath}: must be a non-empty array`,
+  );
+  const expeditionIds = Array.isArray(expeditions)
+    ? hasUniqueIds(expeditions, expeditionsPath)
+    : new Set();
+
+  if (Array.isArray(expeditions)) {
+    for (const exp of expeditions) {
+      const label = `${expeditionsPath}:${exp.id ?? '(no id)'}`;
+      check(/^[a-z0-9-]+$/.test(exp.id ?? ''), `${label}: id must be kebab-case ascii`);
+      check(vesselIds.has(exp.vesselId), `${label}: unknown vesselId "${exp.vesselId}"`);
+      check(validStatuses.has(exp.status), `${label}: invalid status "${exp.status}"`);
+      check(isDateString(exp.startDate ?? ''), `${label}: invalid startDate`);
+      check(isDateString(exp.finaleDate ?? ''), `${label}: invalid finaleDate`);
+      if (isDateString(exp.startDate ?? '') && isDateString(exp.finaleDate ?? '')) {
+        check(
+          exp.finaleDate >= exp.startDate,
+          `${label}: finaleDate (${exp.finaleDate}) is before startDate (${exp.startDate})`,
+        );
+      }
+      check(
+        Number.isFinite(exp.plannedDays) && exp.plannedDays > 0,
+        `${label}: plannedDays must be > 0`,
+      );
+      if (exp.diaryPdf !== undefined) {
+        check(
+          Boolean(exp.diaryPdf?.url) && isHttpUrl(exp.diaryPdf.url),
+          `${label}: diaryPdf.url must be a valid http(s) URL`,
+        );
+      }
+    }
+  }
+
+  return { vesselIds, expeditionIds };
+}
+
+function validateStructuredData(expeditionIds) {
   const team = readJson('src/data/team.json');
   const boardings = readJson('src/data/boardings.json');
   const equipment = readJson('src/data/equipment.json');
@@ -209,7 +245,7 @@ function validateStructuredData() {
   const stopFileById = new Map(stopFiles.map((s) => [s.data.id, s.file]));
 
   const teamIds = hasUniqueIds(team, 'team.json');
-  const equipmentIds = hasUniqueIds(equipment, 'equipment.json');
+  hasUniqueIds(equipment, 'equipment.json');
   hasUniqueIds(heroes, 'heroes.json');
   hasUniqueIds(faq, 'faq.json');
   hasUniqueIds(partners, 'partners.json');
@@ -304,6 +340,9 @@ function validateStructuredData() {
     check(/^[a-z0-9-]+$/.test(city.id), `${ctx}: id must be kebab-case ascii`);
     check(!orders.has(city.order), `${ctx}: duplicate order ${city.order}`);
     orders.add(city.order);
+    if (city.expedition !== undefined) {
+      check(expeditionIds.has(city.expedition), `${ctx}: unknown expedition "${city.expedition}"`);
+    }
     check(Number.isFinite(city.lng) && Number.isFinite(city.lat), `${ctx}: invalid coordinates`);
     if (city.event) {
       if (city.event.link) check(isHttpUrl(city.event.link), `${ctx}: event link is not a URL`);
@@ -423,7 +462,7 @@ function validateStructuredData() {
     }
   }
 
-  return { routeCityIds, teamIds, equipmentIds };
+  return { routeCityIds };
 }
 
 function validateLiveVideos() {
@@ -466,48 +505,6 @@ function validateLiveVideos() {
     }
 
     // 顺序由飞书多维表格的「排序」字段决定（sync-live-videos.mjs 生成），不再校验日期倒序
-  }
-}
-
-function validateJournals({ routeCityIds, teamIds, equipmentIds }) {
-  const journalFiles = walkFiles(path.join(root, 'src/content/journals'), (file) =>
-    file.endsWith('.md'),
-  );
-
-  for (const file of journalFiles) {
-    const rel = path.relative(root, file);
-    const { data, body } = parseFrontmatter(file);
-    check(isDateString(data.date), `${rel}: invalid date`);
-    check(
-      ['published', 'placeholder', 'draft'].includes(data.status),
-      `${rel}: invalid status "${data.status}"`,
-    );
-    check(routeCityIds.has(data.city), `${rel}: unknown city "${data.city}"`);
-    check(Boolean(data.title_en), `${rel}: missing title_en`);
-    check(Boolean(data.excerpt_en), `${rel}: missing excerpt_en`);
-
-    for (const personId of data.people ?? []) {
-      check(teamIds.has(personId), `${rel}: unknown person id "${personId}"`);
-    }
-    for (const equipmentId of data.equipment ?? []) {
-      check(equipmentIds.has(equipmentId), `${rel}: unknown equipment id "${equipmentId}"`);
-    }
-
-    if ((data.activities ?? []).length > 0) {
-      check(
-        Array.isArray(data.activities_en) && data.activities_en.length === data.activities.length,
-        `${rel}: activities_en must match activities length`,
-      );
-    }
-    if (data.coverImage) {
-      check(publicAssetExists(data.coverImage), `${rel}: missing coverImage ${data.coverImage}`);
-    }
-    if (data.yuqueUrl) {
-      check(isHttpUrl(data.yuqueUrl), `${rel}: yuqueUrl is not a URL`);
-    }
-    if (data.status === 'published') {
-      check(body.trim().length > 40, `${rel}: published journal body is too short`);
-    }
   }
 }
 
@@ -594,8 +591,8 @@ function validateJournalCategories() {
 compareLocaleDictionaries();
 validateRouteMirrors();
 validateLiveVideos();
-const structured = validateStructuredData();
-validateJournals(structured);
+const fleet = validateFleetRegistry();
+const structured = validateStructuredData(fleet.expeditionIds);
 validateJournalCityOverrides(structured.routeCityIds);
 validateJournalCategories();
 

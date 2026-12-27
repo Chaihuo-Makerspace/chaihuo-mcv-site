@@ -13,16 +13,28 @@ import projectIntroData from '@/data/project-intro.json';
 import teamData from '@/data/team.json';
 import { buildRouteLegs } from '@/features/route-map/route-legs';
 import { loadLocalizedStops } from '@/features/route-map/stops-loader';
+import expeditionsDict from '@/i18n/expeditions';
 import home from '@/i18n/home';
 import type { Locale } from '@/i18n/index';
 import { localize } from '@/i18n/index';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { buildCrewArchive } from '@/lib/crew-archive';
 import { createDerivativeResolver } from '@/lib/derivatives';
+import { getActiveExpedition, getPublicExpeditions, localizeExpedition } from '@/lib/fleet';
 import { withAvatarDerivatives } from '@/lib/people';
+import { localizeVideoCategories } from '@/lib/video-categories.mjs';
 
 const locale = (Astro.currentLocale ?? 'zh') as Locale;
 const t = home[locale];
+const expT = expeditionsDict[locale];
+
+const activeExpedition = getActiveExpedition();
+const publicExpeditions = getPublicExpeditions().map((exp) => localizeExpedition(exp, locale));
+const archiveBarLabels = {
+  label: expT['bar.label'],
+  liveLabel: expT['status.live'],
+  archivedLabel: expT['status.archived'],
+};
 
 // 首页媒体报道（C：featured 置顶 + 完整时间线，一源两处渲染）
 const press = pressData.map((p) => ({
@@ -66,13 +78,16 @@ const heroMobile = createDerivativeResolver('/heroes/mobile');
 const heroImages = heroesData.map((h) => ({ ...h, imageMobile: heroMobile(h.image) }));
 const firstHero = heroImages[0];
 
-const cities = await loadLocalizedStops(locale);
+const cities = await loadLocalizedStops(locale, activeExpedition.id);
 const provinceCount = new Set(cities.filter((c) => c.visited && c.province).map((c) => c.province))
   .size;
 
 // 首页「路上的故事」视频条（飞书 Base 同步产物，scripts/sync-live-videos.mjs）
 const videos = videosData.videos.map((video) =>
-  localize(video, ['eyebrow', 'eyebrows', 'title', 'description'], locale),
+  localizeVideoCategories(
+    localize(video, ['eyebrow', 'eyebrows', 'title', 'description'], locale),
+    locale,
+  ),
 ) as LiveVideo[];
 
 // Island payload:HomeContent/RoutePreview 只读地图几何,
@@ -198,6 +213,9 @@ const projectJsonLd = {
     press={press}
     partners={partners}
     videos={videos}
+    expeditions={publicExpeditions}
+    activeExpeditionId={activeExpedition.id}
+    archiveBarLabels={archiveBarLabels}
     locale={locale}
     t={t}
   />

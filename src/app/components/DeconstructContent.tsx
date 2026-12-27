@@ -21,8 +21,10 @@ import {
   Truck,
 } from 'lucide-react';
 import { MotionConfig, motion } from 'motion/react';
+import { useState } from 'react';
 import type { Locale } from '@/i18n/index';
 import { localePath } from '@/i18n/index';
+import type { LocalizedVessel } from '@/lib/fleet';
 import { defaultViewport, fadeUp, springTransition, stagger } from './motion';
 
 // lucide-react's `Github` brand icon is deprecated (lucide-icons/lucide#670)
@@ -65,6 +67,11 @@ interface SolutionRef {
   title: string;
 }
 
+interface ProofStopRef {
+  id: string;
+  label: string;
+}
+
 interface TechModule {
   id: string;
   icon: string;
@@ -74,6 +81,14 @@ interface TechModule {
   description: string;
   devices: string[];
   solution?: SolutionRef | null;
+  proofStop?: ProofStopRef | null;
+}
+
+interface CompanionInfo {
+  id: string;
+  name: string;
+  bio: string;
+  image: string;
 }
 
 interface CocreationItem {
@@ -105,7 +120,13 @@ interface NoteEntry {
 }
 
 interface Props {
+  vessels: LocalizedVessel[];
+  activeVessel: LocalizedVessel;
+  activeExpeditionId: string;
+  archiveLinkLabel: string;
+  vesselSwitcherLabel: string;
   techModules: TechModule[];
+  companion: CompanionInfo;
   courses: Course[];
   directions: CocreationItem[];
   programs: CocreationItem[];
@@ -144,10 +165,12 @@ function SectionHeading({
   eyebrow,
   title,
   subtitle,
+  locale = 'zh',
 }: {
   eyebrow?: string;
   title: string;
   subtitle?: string;
+  locale?: Locale;
 }) {
   return (
     <motion.div
@@ -159,7 +182,9 @@ function SectionHeading({
     >
       {eyebrow && (
         <motion.p
-          className="text-sm tracking-[0.3em] text-neutral-500 uppercase mb-3"
+          className={`text-xs font-semibold text-neutral-500 mb-3 ${
+            locale === 'zh' ? 'tracking-[0.12em]' : 'tracking-[0.22em] uppercase'
+          }`}
           variants={fadeUp}
           transition={springTransition}
         >
@@ -186,10 +211,70 @@ function SectionHeading({
   );
 }
 
+// ─── Vessel switcher (hidden when only one vessel exists) ───
+
+function VesselSwitcher({
+  vessels,
+  selectedId,
+  onSelect,
+  label,
+}: {
+  vessels: LocalizedVessel[];
+  selectedId: string;
+  onSelect: (id: string) => void;
+  label: string;
+}) {
+  if (vessels.length <= 1) return null;
+
+  return (
+    <div
+      role="tablist"
+      aria-label={label}
+      className="mb-8 flex flex-wrap items-center justify-center gap-2"
+    >
+      {vessels.map((vessel) => {
+        const selected = vessel.id === selectedId;
+        return (
+          <button
+            key={vessel.id}
+            type="button"
+            role="tab"
+            aria-selected={selected}
+            onClick={() => onSelect(vessel.id)}
+            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-medium transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand ${
+              selected
+                ? 'border-neutral-900 bg-neutral-900 text-white'
+                : 'border-neutral-300 bg-surface-card text-neutral-700 hover:border-neutral-900 hover:text-neutral-900'
+            }`}
+          >
+            <span className={`font-mono ${selected ? 'text-brand' : 'text-brand-dark'}`}>
+              {vessel.unitCode}
+            </span>
+            <span aria-hidden="true" className={selected ? 'text-white/30' : 'text-neutral-300'}>
+              ·
+            </span>
+            <span>{vessel.carrierLabel}</span>
+            <span aria-hidden="true" className={selected ? 'text-white/30' : 'text-neutral-300'}>
+              ·
+            </span>
+            <span>{vessel.name}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 // ─── Component ───
 
 export default function DeconstructContent({
+  vessels,
+  activeVessel,
+  activeExpeditionId,
+  archiveLinkLabel,
+  vesselSwitcherLabel,
   techModules,
+  companion,
   courses,
   directions,
   programs,
@@ -197,12 +282,23 @@ export default function DeconstructContent({
   locale = 'zh',
   t,
 }: Props) {
+  const [selectedVesselId, setSelectedVesselId] = useState(activeVessel.id);
+  const displayedVessel = vessels.find((vessel) => vessel.id === selectedVesselId) ?? activeVessel;
+  const isActiveVessel = displayedVessel.id === activeVessel.id;
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-surface">
         {/* ═══════ 1. HERO — 理念 + 整车技术图 ═══════ */}
-        <section className="pt-24 pb-16">
+        <section className="pt-28 md:pt-32 pb-12 md:pb-14">
           <div className="page-rail">
+            <VesselSwitcher
+              vessels={vessels}
+              selectedId={displayedVessel.id}
+              onSelect={setSelectedVesselId}
+              label={vesselSwitcherLabel}
+            />
+
             <motion.div
               className="text-center mb-12"
               variants={stagger(0.2)}
@@ -211,26 +307,54 @@ export default function DeconstructContent({
               viewport={defaultViewport}
             >
               <motion.p
-                className="text-sm tracking-[0.3em] text-neutral-500 uppercase mb-3"
+                className={`text-xs font-semibold text-neutral-500 mb-3 ${
+                  locale === 'zh' ? 'tracking-[0.12em]' : 'tracking-[0.22em] uppercase'
+                }`}
                 variants={fadeUp}
                 transition={springTransition}
               >
                 {t['hero.subtitle']}
               </motion.p>
+              {vessels.length > 1 && (
+                <motion.div
+                  className="mb-4 flex flex-wrap items-center justify-center gap-2.5"
+                  variants={fadeUp}
+                  transition={springTransition}
+                >
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-300 bg-surface-card px-3 py-1 text-xs font-medium text-neutral-700">
+                    <span className="font-mono text-brand-dark">{displayedVessel.unitCode}</span>
+                    <span className="text-neutral-300" aria-hidden="true">
+                      ·
+                    </span>
+                    <span>{displayedVessel.carrierLabel}</span>
+                  </span>
+                </motion.div>
+              )}
               <motion.h1
-                className="text-5xl md:text-6xl font-bold text-neutral-900 mb-4"
+                className="text-4xl md:text-5xl font-bold tracking-tight text-neutral-900 mb-4"
                 variants={fadeUp}
                 transition={springTransition}
               >
-                {t['hero.title']}
+                {displayedVessel.name}
               </motion.h1>
               <motion.p
                 className="text-lg text-neutral-500 max-w-xl mx-auto"
                 variants={fadeUp}
                 transition={springTransition}
               >
-                {t['hero.body']}
+                {isActiveVessel ? t['hero.body'] : displayedVessel.tagline}
               </motion.p>
+              {vessels.length > 1 && isActiveVessel && activeExpeditionId && (
+                <motion.div className="mt-5" variants={fadeUp} transition={springTransition}>
+                  <a
+                    href={localePath(`/expeditions/${activeExpeditionId}`, locale)}
+                    className="inline-flex items-center gap-1.5 text-sm font-medium text-neutral-600 hover:text-neutral-900 underline decoration-neutral-300 underline-offset-4 hover:decoration-brand transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand rounded"
+                  >
+                    <span>{archiveLinkLabel}</span>
+                    <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                  </a>
+                </motion.div>
+              )}
             </motion.div>
 
             {/* 整车技术全景图 */}
@@ -243,8 +367,8 @@ export default function DeconstructContent({
               transition={springTransition}
             >
               <img
-                src="/deconstruct/vehicle-tech-map.webp"
-                alt={t['hero.imageAlt']}
+                src={displayedVessel.heroImage}
+                alt={displayedVessel.heroImageAlt}
                 className="w-full h-auto"
                 loading="lazy"
                 width={2000}
@@ -260,16 +384,9 @@ export default function DeconstructContent({
               whileInView="visible"
               viewport={defaultViewport}
             >
-              {[
-                { label: t['specs.range'], value: '430 km' },
-                { label: t['specs.height'], value: '2.5 m' },
-                { label: t['specs.battery'], value: '3 kWh' },
-                { label: t['specs.compute'], value: '275 TOPS' },
-                { label: t['specs.comms'], value: '5G · WiFi · LoRa' },
-                { label: t['specs.fab'], value: t['specs.fabValue'] },
-              ].map((spec) => (
+              {displayedVessel.specs.map((spec) => (
                 <motion.div
-                  key={spec.label}
+                  key={spec.id}
                   variants={fadeUp}
                   transition={springTransition}
                   className="bg-surface-card rounded-lg px-2 py-4 text-center shadow-sm"
@@ -293,6 +410,7 @@ export default function DeconstructContent({
               eyebrow={t['tech.eyebrow']}
               title={t['tech.title']}
               subtitle={t['tech.subtitle']}
+              locale={locale}
             />
 
             <motion.div
@@ -304,10 +422,19 @@ export default function DeconstructContent({
             >
               {techModules.map((mod) => {
                 const IconComponent = ICON_MAP[mod.icon] ?? Cpu;
-                const body = (
-                  <>
+                const proofLabel = mod.proofStop
+                  ? t['tech.proofStop'].replace('{city}', mod.proofStop.label)
+                  : '';
+                return (
+                  <motion.article
+                    key={mod.id}
+                    className="bg-surface-card rounded-xl p-5 shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col"
+                    variants={fadeUp}
+                    transition={springTransition}
+                    whileHover={{ y: -4 }}
+                  >
                     {mod.solution && (
-                      <div className="h-28 overflow-hidden -mx-4 -mt-4 mb-3 rounded-t-xl">
+                      <div className="h-28 overflow-hidden -mx-5 -mt-5 mb-4 rounded-t-xl">
                         <img
                           src={mod.solution.image}
                           alt={mod.solution.title}
@@ -318,7 +445,7 @@ export default function DeconstructContent({
                     )}
                     <div className="flex items-center gap-2.5 mb-2">
                       <div className="w-8 h-8 bg-brand/10 rounded-lg flex items-center justify-center shrink-0">
-                        <IconComponent className="w-4 h-4 text-brand" />
+                        <IconComponent className="w-4 h-4 text-brand" aria-hidden="true" />
                       </div>
                       <p className="text-[11px] tracking-wide text-neutral-500 uppercase">
                         {mod.category}
@@ -329,42 +456,78 @@ export default function DeconstructContent({
                     <p className="text-sm text-neutral-700 leading-relaxed flex-1">
                       {mod.description}
                     </p>
-                    {mod.solution && (
-                      <div className="mt-3 flex items-center gap-1 text-sm text-neutral-500 group-hover:text-neutral-900 transition-colors duration-200">
-                        {t['tech.viewSolution']}
-                        <ChevronRight className="w-4 h-4" />
+                    {mod.devices.length > 0 && (
+                      <div className="my-4 flex flex-wrap gap-1.5">
+                        {mod.devices.map((device) => (
+                          <span
+                            key={device}
+                            className="font-mono bg-neutral-100 text-neutral-700 border border-neutral-200 px-2 py-0.5 rounded text-[11px]"
+                          >
+                            {device}
+                          </span>
+                        ))}
                       </div>
                     )}
-                  </>
-                );
-                const cardClass =
-                  'bg-surface-card rounded-xl p-4 shadow-sm hover:shadow-md transition-shadow duration-200 flex flex-col';
-                return mod.solution ? (
-                  <motion.a
-                    key={mod.id}
-                    href={mod.solution.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className={`${cardClass} cursor-pointer group`}
-                    variants={fadeUp}
-                    transition={springTransition}
-                    whileHover={{ y: -4 }}
-                  >
-                    {body}
-                  </motion.a>
-                ) : (
-                  <motion.div
-                    key={mod.id}
-                    className={cardClass}
-                    variants={fadeUp}
-                    transition={springTransition}
-                    whileHover={{ y: -4 }}
-                  >
-                    {body}
-                  </motion.div>
+                    {(mod.solution || mod.proofStop) && (
+                      <div className="mt-auto pt-4 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-neutral-200/70">
+                        {mod.solution && (
+                          <a
+                            href={mod.solution.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`${t['tech.viewSolution']}: ${mod.title}`}
+                            className="inline-flex items-center gap-1 text-sm font-medium text-neutral-700 hover:text-neutral-900 transition-colors duration-200 cursor-pointer"
+                          >
+                            {t['tech.viewSolution']}
+                            <ChevronRight className="w-4 h-4" aria-hidden="true" />
+                          </a>
+                        )}
+                        {mod.proofStop && (
+                          <a
+                            href={`${localePath('/route', locale)}?city=${mod.proofStop.id}`}
+                            aria-label={`${proofLabel} — ${mod.title}`}
+                            className="inline-flex items-center gap-1 text-sm text-neutral-500 hover:text-neutral-900 transition-colors duration-200 cursor-pointer"
+                          >
+                            <MapPin
+                              className="w-3.5 h-3.5 text-brand-dark shrink-0"
+                              aria-hidden="true"
+                            />
+                            {proofLabel}
+                          </a>
+                        )}
+                      </div>
+                    )}
+                  </motion.article>
                 );
               })}
             </motion.div>
+
+            {/* 具身智能伙伴条（companion.json） */}
+            {companion && (
+              <div className="mt-14 pt-10 border-t border-neutral-200/80 flex flex-col sm:flex-row items-start sm:items-center gap-6">
+                <img
+                  src={companion.image}
+                  alt={companion.name}
+                  loading="lazy"
+                  width={96}
+                  height={96}
+                  className="w-20 h-20 sm:w-24 sm:h-24 shrink-0 rounded-2xl bg-surface-card border border-neutral-200 p-2 object-contain"
+                />
+                <div className="max-w-2xl">
+                  <div className="flex flex-wrap items-center gap-2.5 mb-1.5">
+                    <h3 className="text-lg font-bold text-neutral-900">{companion.name}</h3>
+                    <span
+                      className={`text-[11px] font-semibold text-brand-dark bg-brand-light border border-brand/30 px-2.5 py-0.5 rounded-full ${
+                        locale === 'zh' ? 'tracking-[0.08em]' : 'tracking-[0.14em] uppercase'
+                      }`}
+                    >
+                      {t['companion.eyebrow']}
+                    </span>
+                  </div>
+                  <p className="text-sm text-neutral-700 leading-relaxed">{companion.bio}</p>
+                </div>
+              </div>
+            )}
           </div>
         </section>
 
@@ -375,6 +538,7 @@ export default function DeconstructContent({
               eyebrow={t['cocreate.eyebrow']}
               title={t['cocreate.title']}
               subtitle={t['cocreate.subtitle']}
+              locale={locale}
             />
 
             {/* 共创逻辑三步 */}
@@ -404,7 +568,7 @@ export default function DeconstructContent({
               ].map((step, index) => (
                 <motion.div
                   key={step.title}
-                  className="bg-surface rounded-xl p-4 shadow-sm"
+                  className="bg-surface rounded-xl p-5 shadow-sm"
                   variants={fadeUp}
                   transition={springTransition}
                 >
@@ -576,6 +740,7 @@ export default function DeconstructContent({
               eyebrow={t['opensource.eyebrow']}
               title={t['opensource.title']}
               subtitle={t['opensource.subtitle']}
+              locale={locale}
             />
 
             {/* 呼唤朋友 — 把方案复制到更多地方 */}

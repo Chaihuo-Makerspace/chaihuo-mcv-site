@@ -27,7 +27,7 @@
 
 ## 浏览器检查
 
-- `pnpm smoke`：核心 zh/en 路由、发布日记详情和旧文档重定向。
+- `pnpm smoke`：核心 zh/en 路由、航次归档路由、404、旧文档重定向和 `/live/admin` 鉴权。
 - `pnpm audit:ui`：document language、landmarks、可见 h1、图片 alt、交互 accessible name 和链接命名一致性。
 - `pnpm visual`：桌面/移动内容完整性、横向溢出、运行时错误，并生成截图。
 - `pnpm harness`：`pnpm check` 加全部 Playwright harness。

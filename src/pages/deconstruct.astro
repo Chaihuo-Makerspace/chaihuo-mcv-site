@@ -4,17 +4,47 @@ export const prerender = true;
 import { getCollection } from 'astro:content';
 import DeconstructContent from '@/app/components/DeconstructContent';
 import cocreationData from '@/data/cocreation.json';
+import companionData from '@/data/companion.json';
 import coursesData from '@/data/courses.json';
 import solutionsData from '@/data/solutions.json';
 import techModulesData from '@/data/tech-modules.json';
+import { loadLocalizedStops } from '@/features/route-map/stops-loader';
 import deconstructDict from '@/i18n/deconstruct';
+import expeditionsDict from '@/i18n/expeditions';
 import type { Locale } from '@/i18n/index';
 import { localize } from '@/i18n/index';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { createDerivativeResolver, getPublicImageSize } from '@/lib/derivatives';
+import { getActiveExpedition, getAllVessels, getVesselById, localizeVessel } from '@/lib/fleet';
+
+// Curated module-to-stop links verified against src/content/stops/*.md and yuque-journals.json:
+// - local-ai -> shenzhen (offline vehicle master control)
+// - vision -> liuzhou (onboard edge AI camera field test)
+// - voice -> jiuquan (AI voice integration debugging at Dayu Irrigation)
+// - offgrid-comms -> bijie (off-grid mountain microgrid operations)
+// - env-sensing -> jiayuguan (soil moisture sensors deployed at 1,000-mu chili farm)
+// - spatial-awareness -> tagong (yak GPS positioning & plateau field test)
+const TECH_PROOF_STOP_ID: Record<string, string> = {
+  'local-ai': 'shenzhen',
+  vision: 'liuzhou',
+  voice: 'jiuquan',
+  'offgrid-comms': 'bijie',
+  'env-sensing': 'jiayuguan',
+  'spatial-awareness': 'tagong',
+};
 
 const locale = (Astro.currentLocale ?? 'zh') as Locale;
 const t = deconstructDict[locale];
+const expT = expeditionsDict[locale];
+
+const activeExpedition = getActiveExpedition();
+const allVessels = getAllVessels();
+const vessels = allVessels.map((vessel) => localizeVessel(vessel, locale));
+const activeVesselRaw = getVesselById(activeExpedition.vesselId) ?? allVessels[0];
+const activeVessel = localizeVessel(activeVesselRaw, locale);
+
+const stops = await loadLocalizedStops(locale, activeExpedition.id);
+const stopById = new Map(stops.map((stop) => [stop.id, stop]));
 
 const notesCollection = await getCollection('notes');
 const notes = await Promise.all(
@@ -43,6 +73,10 @@ const solutionById = new Map(
 
 const techModules = techModulesData.map((mod) => {
   const loc = localize(mod, ['category', 'title', 'subtitle', 'description'], locale);
+  const stopId = TECH_PROOF_STOP_ID[mod.id];
+  const stop = stopId ? stopById.get(stopId) : undefined;
+  const proofStop =
+    stop && stop.visited && !stop.routeOnly ? { id: stop.id, label: stop.label } : null;
   return {
     id: mod.id,
     icon: mod.icon,
@@ -52,8 +86,17 @@ const techModules = techModulesData.map((mod) => {
     description: loc.description,
     devices: mod.devices,
     solution: ('solutionId' in mod && solutionById.get(mod.solutionId as string)) || null,
+    proofStop,
   };
 });
+
+const localizedCompanion = localize(companionData, ['name', 'bio'], locale);
+const companion = {
+  id: companionData.id,
+  name: localizedCompanion.name,
+  bio: localizedCompanion.bio,
+  image: companionData.image,
+};
 
 const localizeCocreation = (items: typeof cocreationData.directions) =>
   items.map((item) => {
@@ -84,7 +127,13 @@ const courses = coursesData.map((course) => {
 <BaseLayout title={t['title']} description={t['description']}>
   <DeconstructContent
     client:idle
+    vessels={vessels}
+    activeVessel={activeVessel}
+    activeExpeditionId={activeExpedition.id}
+    archiveLinkLabel={expT['deconstruct.archiveLink']}
+    vesselSwitcherLabel={expT['vessel.switcherLabel']}
     techModules={techModules}
+    companion={companion}
     courses={courses}
     directions={directions}
     programs={programs}

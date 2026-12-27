@@ -11,6 +11,7 @@ import {
 import { useMemo } from 'react';
 import type { Locale } from '@/i18n/index';
 import { localePath } from '@/i18n/index';
+import type { StopCrewMember } from '@/lib/stop-crew';
 import ExpeditionLog from './ExpeditionLog';
 import type { StopTime } from './expedition-timeline';
 import PeopleStrip from './PeopleStrip';
@@ -51,6 +52,7 @@ export default function CityPanel({
   onClose,
   onCollapse,
   journals,
+  crew,
   timeline,
   cumulativeKm,
 }: {
@@ -66,6 +68,7 @@ export default function CityPanel({
   /** Desktop only: shrink the panel to a vertical strip, keeping the city selected. */
   onCollapse?: () => void;
   journals?: SerializedJournal[];
+  crew?: StopCrewMember[];
   timeline?: Map<string, StopTime>;
   cumulativeKm?: number | null;
 }) {
@@ -347,6 +350,50 @@ export default function CityPanel({
                   </span>
                 ))}
               </div>
+            </div>
+          )}
+
+          {/* 本站同行车组 */}
+          {crew && crew.length > 0 && (
+            <div className="mb-5">
+              <div className="mb-2 flex items-center gap-1.5">
+                <Users className="h-3.5 w-3.5 text-brand-dark" />
+                <h5 className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+                  {getT('route.panel.crew', locale === 'zh' ? '本站同行车组' : 'Crew aboard')}
+                </h5>
+              </div>
+              <ul className="flex flex-wrap gap-x-3.5 gap-y-2">
+                {crew.map((member) => (
+                  <li key={member.id} className="flex items-center gap-2">
+                    {member.avatarThumb ? (
+                      <img
+                        src={member.avatarThumb}
+                        alt=""
+                        width={24}
+                        height={24}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-6 w-6 flex-none rounded-full object-cover"
+                      />
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className="flex h-6 w-6 flex-none items-center justify-center rounded-full border border-neutral-300 bg-neutral-100 text-[10px] font-semibold text-neutral-600"
+                      >
+                        {Array.from(member.name.trim())[0]?.toUpperCase() ?? ''}
+                      </span>
+                    )}
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-[12px] font-semibold text-neutral-800">
+                        {member.name}
+                      </span>
+                      {member.role && (
+                        <span className="text-[10px] text-neutral-500">{member.role}</span>
+                      )}
+                    </div>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
 

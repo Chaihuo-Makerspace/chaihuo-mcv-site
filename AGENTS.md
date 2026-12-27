@@ -19,7 +19,7 @@
 | `src/pages/` | Astro 路由、数据装配、SEO、zh/en 镜像 | `docs/agent-pages.md` |
 | `src/app/components/` | 页面 React Islands、共享交互组件 | `src/app/components/AGENTS.md` |
 | `src/features/route-map/` | 路线地图、站点装配、投影、时间轴 | `src/features/route-map/AGENTS.md` |
-| `src/content/` | 手写 Markdown、站点与遇见的人 | `src/content/AGENTS.md` |
+| `src/content/` | 站点、遇见的人与改装手记 Markdown | `src/content/AGENTS.md` |
 | `src/data/` | JSON 数据、生成物与人工数据 | `src/data/AGENTS.md` |
 | `scripts/` | 校验、同步、图片派生脚本 | `scripts/AGENTS.md` |
 | `tests/harness/` | Playwright smoke、语义和视觉检查 | `tests/harness/AGENTS.md` |
@@ -37,7 +37,9 @@
 ### 数据权威
 
 - `src/data/live-videos.json` 来自飞书 Base，`src/data/yuque-journals.json` 来自语雀；两者是同步产物。内容修正应修改外部源或同步映射，生成物只可由同步流程重写。
-- 人工数据（如 `team.json`、`equipment.json`、`faq.json`、override 文件和 `src/content/stops/`）在仓库中维护。
+- 仓库内不再维护 `src/content/journals/` 和 `/journals/[slug]`；旅途日记全部来自 `src/data/yuque-journals.json` 并直连语雀，页头提供完整日记 PDF 下载。日记索引 SEO 使用 `src/lib/seo.ts` 的 `journalsIndexJsonLd`（`CollectionPage + ItemList + BreadcrumbList`），`src/pages/llms.txt.ts` 输出语雀日记索引。
+- 人工数据（如 `team.json`、`boardings.json`、`vessels.json`、`expeditions.json`、`faq.json`、override 文件和 `src/content/stops/`）在仓库中维护。`src/data/equipment.json` 当前为空数组 `[]`，公共页面不读取它。
+- 单项目期间隐藏 `FleetArchiveBar` 与 `查看首航归档` 入口（`/expeditions/[id]` 路由仍保留并写入 sitemap/`llms.txt`）；单载具期间 `/deconstruct` 隐藏载具切换器与 `01 · 基地车` 胶囊徽标。
 - 新字段要形成完整链路：权威源/schema → 装配或同步 → 类型/组件 → zh/en → 校验。
 
 ### 路线位置与日记归属硬锁

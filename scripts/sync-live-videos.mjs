@@ -10,6 +10,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } fr
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
+import { VIDEO_CATEGORY_EN } from '../src/lib/video-categories.mjs';
 import {
   canonicalVideoUrl,
   looksLikeBilibiliPaste,
@@ -112,27 +113,11 @@ function asSelectLabels(value) {
   return labels;
 }
 
-// 分类 EN 在表里是公式；多选后 IF([分类]="甘肃") 对数组不相等，会空。脚本自己映射，公式只作单值兜底。
-const CATEGORY_EN = {
-  共创者: 'Makers',
-  甘肃: 'Gansu',
-  新疆: 'Xinjiang',
-  'G318 · 川藏线': 'G318 · Sichuan–Tibet',
-  内蒙古: 'Inner Mongolia',
-  四川: 'Sichuan',
-  贵州: 'Guizhou',
-  广西: 'Guangxi',
-  深圳: 'Shenzhen',
-  宁夏: 'Ningxia',
-  甘宁: 'Gansu–Ningxia',
-  陕西: 'Shaanxi',
-  山西: 'Shanxi',
-  北京: 'Beijing',
-  guizhou: 'Guizhou',
-};
-
+// 分类 EN 在表里是公式；多选后 IF([分类]="甘肃") 对数组不相等，会空。脚本复用共享映射，公式只作单值兜底。
 function translateCategories(zhLabels, formulaEn) {
-  const enLabels = zhLabels.map((zh) => CATEGORY_EN[zh] ?? '');
+  const enLabels = zhLabels.map((zh) =>
+    Object.hasOwn(VIDEO_CATEGORY_EN, zh) ? VIDEO_CATEGORY_EN[zh] : '',
+  );
   if (zhLabels.length === 1 && !enLabels[0] && formulaEn) enLabels[0] = formulaEn;
   return enLabels.map((en, i) => en || zhLabels[i]);
 }
@@ -190,10 +175,10 @@ function toVideo(resolved, warnings) {
 
   const categories = asSelectLabels(f['分类']);
   const categoriesEn = translateCategories(categories, asText(f['分类 EN']));
-  const unmapped = categories.filter((zh) => !CATEGORY_EN[zh]);
+  const unmapped = categories.filter((zh) => !Object.hasOwn(VIDEO_CATEGORY_EN, zh));
   if (unmapped.length > 0) {
     warnings.push(
-      `${bvid} 分类无英文映射（英文暂用中文）：${unmapped.join('、')}。请补 CATEGORY_EN 与表里「分类 EN」公式`,
+      `${bvid} 分类无英文映射（英文暂用中文）：${unmapped.join('、')}。请补 src/lib/video-categories.mjs 的 VIDEO_CATEGORY_EN 与表里「分类 EN」公式`,
     );
   }
 

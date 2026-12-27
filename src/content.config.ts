@@ -19,36 +19,6 @@ const notes = defineCollection({
   }),
 });
 
-// 旅途日记 — primary travel content. Linked to cities/people by stable id,
-// not by Chinese display name, so renames don't break references.
-const journals = defineCollection({
-  loader: glob({ base: './src/content/journals', pattern: '**/*.md' }),
-  schema: z.object({
-    title: z.string(),
-    title_en: z.string().optional(),
-    date: z.string(),
-    // Editorial state. Explicit field — never inferred from body length.
-    //  - published:   live entry with real content
-    //  - placeholder: stop is on the map but the write-up isn't ready
-    //  - draft:       work in progress, hidden from public listings
-    status: z.enum(['published', 'placeholder', 'draft']),
-    // Stable city id. Cross-collection existence check lives in
-    // scripts/validate-site.mjs (relocated 2026-05-28 — see plan T9).
-    city: z.string(),
-    // Stable people ids (e.g. ['he-laoshi']). Names live in src/data/team.json.
-    people: z.array(z.string()).default([]),
-    excerpt: z.string(),
-    excerpt_en: z.string().optional(),
-    coverImage: z.string().optional(),
-    activities: z.array(z.string()).default([]),
-    activities_en: z.array(z.string()).default([]),
-    // Equipment ids referenced in this entry (match equipment.json item ids).
-    equipment: z.array(z.string()).default([]),
-    yuqueUrl: z.url().optional(),
-    tags: z.array(z.string()).default([]),
-  }),
-});
-
 const equipment = defineCollection({
   loader: file('./src/data/equipment.json'),
   schema: z.object({
@@ -130,7 +100,7 @@ const heroes = defineCollection({
 const stops = defineCollection({
   loader: glob({
     base: './src/content/stops',
-    pattern: ['*.md', '!_*.md', '!*.en.md'],
+    pattern: ['**/*.md', '!**/_*.md', '!**/*.en.md'],
   }),
   schema: stopFrontmatterSchema,
 });
@@ -145,7 +115,6 @@ const peopleMet = defineCollection({
 
 export const collections = {
   notes,
-  journals,
   equipment,
   team,
   faq,

@@ -23,6 +23,8 @@
 ## 数据提示
 
 - `live-videos.json` 和 `yuque-journals.json` 是生成物，页面只能读取。
+- `/journals` 与 `/en/journals` 只渲染 `yuque-journals.json` 的语雀索引（178 篇直连语雀，页头提供完整日记 PDF 下载），站内不再维护 `src/content/journals/` 或 `/journals/[slug]`。SEO 使用 `src/lib/seo.ts` 的 `journalsIndexJsonLd`（`CollectionPage + ItemList + BreadcrumbList`），`src/pages/llms.txt.ts` 输出语雀索引。
+- `/expeditions/[id]` 与 `/en/expeditions/[id]` 已作为预渲染归档路由存在并写入 `sitemap.xml` 与 `llms.txt`；单项目期间页面入口隐藏。
 - 大图通常在 frontmatter 中选择派生 WebP，并以原图作为 `existsSync` fallback；细节见 `docs/image-derivatives.md`。
 - 首页当前位置从最后一个已访问、非 `routeOnly` 的 stop 推导，不额外创建或硬编码 current city。
 - 改装手记的“查看全部”固定链接到 `https://www.yuque.com/chaihuo-mcv/home`。

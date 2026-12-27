@@ -1,0 +1,190 @@
+---
+export const prerender = true;
+
+import ExpeditionArchiveContent from '@/app/components/ExpeditionArchiveContent';
+import type { LiveVideo } from '@/app/components/LiveVideos';
+import { timelineEndFor } from '@/config/project';
+import boardingsData from '@/data/boardings.json';
+import videosData from '@/data/live-videos.json';
+import teamData from '@/data/team.json';
+import yuqueJournalsData from '@/data/yuque-journals.json';
+import { buildRouteLegs } from '@/features/route-map/route-legs';
+import { loadLocalizedStops } from '@/features/route-map/stops-loader';
+import expeditionsDict from '@/i18n/expeditions';
+import homeDict from '@/i18n/home';
+import type { Locale } from '@/i18n/index';
+import { localize } from '@/i18n/index';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { buildCrewArchive } from '@/lib/crew-archive';
+import {
+  getCarrierTerms,
+  getPublicExpeditions,
+  getVesselById,
+  localizeExpedition,
+  localizeVessel,
+} from '@/lib/fleet';
+import { withAvatarDerivatives } from '@/lib/people';
+import { localizeVideoCategories } from '@/lib/video-categories.mjs';
+
+export function getStaticPaths() {
+  return getPublicExpeditions().map((expedition) => ({
+    params: { id: expedition.id },
+    props: { expedition },
+  }));
+}
+
+const locale: Locale = 'zh';
+const { expedition } = Astro.props;
+const t = expeditionsDict[locale];
+const homeT = homeDict[locale];
+
+const localizedExpedition = localizeExpedition(expedition, locale);
+const allExpeditions = getPublicExpeditions().map((item) => localizeExpedition(item, locale));
+
+const vesselRaw = getVesselById(expedition.vesselId);
+if (!vesselRaw) {
+  throw new Error(`Unknown vesselId "${expedition.vesselId}" for expedition "${expedition.id}"`);
+}
+const vessel = localizeVessel(vesselRaw, locale);
+const carrierTerms = getCarrierTerms(vessel.kind, locale);
+
+const stops = await loadLocalizedStops(locale, expedition.id);
+const officialStops = stops.filter((stop) => !stop.routeOnly);
+const visitedCities = officialStops.filter((stop) => stop.visited).length;
+const provinceCount = new Set(stops.filter((stop) => stop.visited && stop.province).map((stop) => stop.province))
+  .size;
+const originLabel = stops.find((stop) => stop.isOrigin)?.label ?? stops[0]?.label ?? '';
+
+const islandStops = stops.map((stop) => ({
+  id: stop.id,
+  order: stop.order,
+  visited: stop.visited,
+  isOrigin: stop.isOrigin,
+  anchor: stop.anchor,
+  routeOnly: stop.routeOnly,
+  revisitOf: stop.revisitOf,
+  label: stop.label,
+  lng: stop.lng,
+  lat: stop.lat,
+  altitude: stop.altitude,
+}));
+
+const videos = videosData.videos.map((video) =>
+  localizeVideoCategories(
+    localize(video, ['eyebrow', 'eyebrows', 'title', 'description'], locale),
+    locale,
+  ),
+) as LiveVideo[];
+
+const memberById = new Map(teamData.map((m) => [m.id, m] as const));
+const memberDisplayName = (id: string | undefined) => {
+  if (!id) return null;
+  const member = memberById.get(id);
+  return member ? member.name : null;
+};
+
+const segments = withAvatarDerivatives(
+  boardingsData
+    .map((b) => {
+      const member = memberById.get(b.crewId);
+      if (!member) return null;
+      const handoffToId = (b.disembarkedAt as { handoffTo?: string } | null)?.handoffTo;
+      return {
+        id: b.id,
+        role: b.role,
+        crewId: member.id,
+        name: member.name,
+        image: member.image,
+        startDate: b.boardedAt.date,
+        endDate: b.disembarkedAt?.date ?? null,
+        handoffName: memberDisplayName(handoffToId),
+        startLocation: b.boardedAt.location,
+        endLocation: b.disembarkedAt ? b.disembarkedAt.location : null,
+      };
+    })
+    .filter((x): x is NonNullable<typeof x> => x !== null),
+);
+
+const ROLE_ORDER = ['领队', '技术担当', '媒体担当', '场景担当'];
+const roles = ROLE_ORDER.map((roleKey) => {
+  const roleEn = teamData.find((member) => member.role === roleKey)?.role_en;
+  return { key: roleKey, label: roleKey, sub: roleEn ?? '' };
+});
+
+const legs = buildRouteLegs(stops, locale);
+const timelineEnd = timelineEndFor(legs.at(-1)?.startDate);
+const startDate = new Date(`${expedition.startDate}T00:00:00Z`);
+const endDate = new Date(`${timelineEnd}T00:00:00Z`);
+const totalMs = endDate.getTime() - startDate.getTime();
+const monthMarkers: Array<{ label: string; pct: number }> = [];
+const cursor = new Date(startDate);
+cursor.setUTCDate(1);
+if (cursor < startDate) cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+while (cursor < endDate) {
+  const pct = ((cursor.getTime() - startDate.getTime()) / totalMs) * 100;
+  if (pct >= 0 && pct <= 100) {
+    monthMarkers.push({ label: `${cursor.getUTCMonth() + 1}月`, pct });
+  }
+  cursor.setUTCMonth(cursor.getUTCMonth() + 1);
+}
+
+const timeline = {
+  roles,
+  segments,
+  monthMarkers,
+  legs,
+  projectStart: expedition.startDate,
+  projectEnd: timelineEnd,
+  archive: buildCrewArchive(stops, locale),
+};
+
+const days = Math.max(
+  1,
+  Math.round(
+    (Date.parse(`${expedition.finaleDate}T00:00:00Z`) -
+      Date.parse(`${expedition.startDate}T00:00:00Z`)) /
+      86_400_000,
+  ),
+);
+const journalCount = expedition.isDefault ? yuqueJournalsData.journals.length : 0;
+
+const metrics = {
+  days,
+  roadKm: expedition.actualRoadKm,
+  cities: visitedCities,
+  provinces: provinceCount,
+  workshops: expedition.workshops,
+  journals: journalCount,
+};
+
+const pageTitle = `${localizedExpedition.title} · ${t['meta.titleSuffix']}`;
+const pageDescription = t['meta.description']
+  .replace('{vessel}', vessel.name)
+  .replace('{title}', localizedExpedition.title)
+  .replace('{days}', String(days))
+  .replace('{km}', (expedition.actualRoadKm ?? 0).toLocaleString('zh-CN'))
+  .replace('{distanceUnit}', carrierTerms.distanceUnit)
+  .replace('{cities}', String(visitedCities))
+  .replace('{provinces}', String(provinceCount))
+  .replace('{journals}', String(journalCount));
+---
+
+<BaseLayout title={pageTitle} description={pageDescription}>
+  <link slot="head" rel="preconnect" href="https://player.bilibili.com" crossorigin />
+  <link slot="head" rel="dns-prefetch" href="https://player.bilibili.com" />
+  <ExpeditionArchiveContent
+    client:load
+    expedition={localizedExpedition}
+    allExpeditions={allExpeditions}
+    vessel={vessel}
+    carrierTerms={carrierTerms}
+    stops={islandStops}
+    originLabel={originLabel}
+    metrics={metrics}
+    timeline={timeline}
+    videos={videos}
+    locale={locale}
+    t={t}
+    homeT={homeT}
+  />
+</BaseLayout>

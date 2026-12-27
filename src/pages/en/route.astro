@@ -2,22 +2,33 @@
 export const prerender = true;
 
 import RouteContent from '@/app/components/RouteContent';
+import { buildTimeline } from '@/features/route-map/expedition-timeline';
 import { loadLocalizedStops } from '@/features/route-map/stops-loader';
 import type { Locale } from '@/i18n/index';
 import routeDict from '@/i18n/route';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { getRouteJournals } from '@/lib/journals';
+import { buildCrewByCity } from '@/lib/stop-crew';
 
 const locale = (Astro.currentLocale ?? 'en') as Locale;
 const t = routeDict[locale];
 
 // Stops collection — localized once at page level
 const cities = await loadLocalizedStops(locale);
+const timeline = buildTimeline(cities);
+const crewByCity = buildCrewByCity(cities, timeline, locale);
 
 const journals = await getRouteJournals(cities, locale);
 ---
 
 <BaseLayout title={t['route.pageTitle']} description={t['route.pageDesc']}>
   {/* client:idle — see zh route.astro; defer hydration off the critical path. */}
-  <RouteContent client:idle cities={cities} journals={journals} locale={locale} t={t} />
+  <RouteContent
+    client:idle
+    cities={cities}
+    journals={journals}
+    crewByCity={crewByCity}
+    locale={locale}
+    t={t}
+  />
 </BaseLayout>

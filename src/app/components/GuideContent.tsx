@@ -30,32 +30,34 @@ interface GuideContentProps {
   t: Record<string, string>;
 }
 
-export default function GuideContent({ faqGroups, t }: GuideContentProps) {
+export default function GuideContent({ faqGroups, locale = 'zh', t }: GuideContentProps) {
   const [openFAQs, setOpenFAQs] = useState<Set<string>>(new Set());
 
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-surface-card">
         {/* 标题区 */}
-        <section className="pt-24 pb-12">
+        <section className="pt-28 md:pt-32 pb-12 md:pb-14">
           <div className="page-rail">
             <motion.div variants={stagger(0.2)} initial="hidden" animate="visible">
               <motion.p
-                className="text-sm tracking-[0.3em] text-neutral-500 uppercase mb-3"
+                className={`text-xs font-semibold text-neutral-500 mb-3 ${
+                  locale === 'zh' ? 'tracking-[0.12em]' : 'tracking-[0.22em] uppercase'
+                }`}
                 variants={fadeUp}
                 transition={springTransition}
               >
                 {t['hero.subtitle']}
               </motion.p>
               <motion.h1
-                className="text-4xl md:text-5xl font-bold text-neutral-900 mb-4"
+                className="text-4xl md:text-5xl font-bold tracking-tight text-neutral-900 mb-4"
                 variants={fadeUp}
                 transition={springTransition}
               >
                 {t['hero.title']}
               </motion.h1>
               <motion.p
-                className="text-base text-neutral-500"
+                className="text-base text-neutral-500 max-w-xl leading-relaxed"
                 variants={fadeUp}
                 transition={springTransition}
               >
@@ -93,9 +95,9 @@ export default function GuideContent({ faqGroups, t }: GuideContentProps) {
                 variants={fadeUp}
                 transition={springTransition}
                 whileHover={{ y: -4 }}
-                className="bg-surface-card rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+                className="flex flex-col bg-surface-card rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-shadow"
               >
-                <div className="p-8">
+                <div className="p-7 md:p-8 flex flex-1 flex-col">
                   <div className="flex items-start justify-between gap-3 mb-5">
                     <div className="w-12 h-12 bg-neutral-100 rounded-xl flex items-center justify-center">
                       <Truck className="w-6 h-6 text-neutral-500" />
@@ -118,13 +120,15 @@ export default function GuideContent({ faqGroups, t }: GuideContentProps) {
                     </div>
                   </div>
 
-                  <a
-                    href={`mailto:business@chaihuo.org?subject=${encodeURIComponent(t['ride.applySubject'])}`}
-                    className="inline-flex items-center gap-2 w-full justify-center py-3 rounded-lg border border-neutral-300 text-neutral-800 font-medium hover:border-neutral-900 hover:text-neutral-900 transition-colors duration-200 cursor-pointer text-sm"
-                  >
-                    <Mail className="w-4 h-4" />
-                    {t['ride.apply']}
-                  </a>
+                  <div className="mt-auto pt-4">
+                    <a
+                      href={`mailto:business@chaihuo.org?subject=${encodeURIComponent(t['ride.applySubject'])}`}
+                      className="inline-flex items-center gap-2 w-full justify-center py-3 px-5 rounded-full border border-neutral-300 text-neutral-800 font-medium hover:border-neutral-900 hover:text-neutral-900 transition-colors duration-200 cursor-pointer text-sm"
+                    >
+                      <Mail className="w-4 h-4" />
+                      {t['ride.apply']}
+                    </a>
+                  </div>
                 </div>
               </motion.div>
 
@@ -133,9 +137,9 @@ export default function GuideContent({ faqGroups, t }: GuideContentProps) {
                 variants={fadeUp}
                 transition={springTransition}
                 whileHover={{ y: -4 }}
-                className="bg-surface-card rounded-2xl overflow-hidden shadow-sm ring-1 ring-brand/50 hover:shadow-md transition-shadow"
+                className="flex flex-col bg-surface-card rounded-2xl overflow-hidden shadow-sm ring-1 ring-brand/50 hover:shadow-md transition-shadow"
               >
-                <div className="p-8">
+                <div className="p-7 md:p-8 flex flex-1 flex-col">
                   <div className="flex items-start justify-between gap-3 mb-5">
                     <div className="w-12 h-12 bg-brand/10 rounded-xl flex items-center justify-center">
                       <Sprout className="w-6 h-6 text-brand-dark" />
@@ -160,13 +164,15 @@ export default function GuideContent({ faqGroups, t }: GuideContentProps) {
                     </div>
                   </div>
 
-                  <div className="flex flex-col items-center gap-2">
-                    <img
-                      src={qrCoCreation}
-                      alt={t['cocreate.qrLabel']}
-                      className="w-28 h-28 rounded-lg"
-                    />
-                    <span className="text-xs text-neutral-500">{t['cocreate.qrLabel']}</span>
+                  <div className="mt-auto pt-4">
+                    <div className="rounded-xl bg-neutral-50 border border-neutral-200/80 p-4 flex flex-col items-center gap-2">
+                      <img
+                        src={qrCoCreation}
+                        alt={t['cocreate.qrLabel']}
+                        className="w-28 h-28 rounded-lg"
+                      />
+                      <span className="text-xs text-neutral-500">{t['cocreate.qrLabel']}</span>
+                    </div>
                   </div>
                 </div>
               </motion.div>
@@ -176,9 +182,9 @@ export default function GuideContent({ faqGroups, t }: GuideContentProps) {
                 variants={fadeUp}
                 transition={springTransition}
                 whileHover={{ y: -4 }}
-                className="bg-surface-card rounded-2xl overflow-hidden shadow-sm ring-1 ring-brand/50 hover:shadow-md transition-shadow"
+                className="flex flex-col bg-surface-card rounded-2xl overflow-hidden shadow-sm ring-1 ring-brand/50 hover:shadow-md transition-shadow"
               >
-                <div className="p-8">
+                <div className="p-7 md:p-8 flex flex-1 flex-col">
                   <div className="flex items-start justify-between gap-3 mb-5">
                     <div className="w-12 h-12 bg-brand/10 rounded-xl flex items-center justify-center">
                       <Zap className="w-6 h-6 text-brand-dark" />
@@ -203,13 +209,15 @@ export default function GuideContent({ faqGroups, t }: GuideContentProps) {
                     </div>
                   </div>
 
-                  <div className="flex flex-col items-center gap-2">
-                    <img
-                      src={qrEmpowerment}
-                      alt={t['empower.qrLabel']}
-                      className="w-28 h-28 rounded-lg"
-                    />
-                    <span className="text-xs text-neutral-500">{t['empower.qrLabel']}</span>
+                  <div className="mt-auto pt-4">
+                    <div className="rounded-xl bg-neutral-50 border border-neutral-200/80 p-4 flex flex-col items-center gap-2">
+                      <img
+                        src={qrEmpowerment}
+                        alt={t['empower.qrLabel']}
+                        className="w-28 h-28 rounded-lg"
+                      />
+                      <span className="text-xs text-neutral-500">{t['empower.qrLabel']}</span>
+                    </div>
                   </div>
                 </div>
               </motion.div>

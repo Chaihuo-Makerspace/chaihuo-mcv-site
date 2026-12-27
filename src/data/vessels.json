@@ -1,0 +1,55 @@
+[
+  {
+    "id": "prometheus",
+    "kind": "vehicle",
+    "unitCode": "01",
+    "name": "普罗米修斯号",
+    "name_en": "Prometheus",
+    "carrierLabel": "基地车",
+    "carrierLabel_en": "Base Vehicle",
+    "tagline": "为荒野而生的移动 AI 实验室",
+    "tagline_en": "A mobile AI lab born for the wilderness",
+    "heroImage": "/deconstruct/vehicle-tech-map.webp",
+    "heroImageAlt": "普罗米修斯号车载技术全景图",
+    "heroImageAlt_en": "Full technology map of the Prometheus vehicle",
+    "specs": [
+      {
+        "id": "range",
+        "label": "纯电续航",
+        "label_en": "EV Range",
+        "value": "430 km"
+      },
+      {
+        "id": "height",
+        "label": "车内净高",
+        "label_en": "Interior Height",
+        "value": "2.5 m"
+      },
+      {
+        "id": "battery",
+        "label": "应急电源",
+        "label_en": "Emergency Power",
+        "value": "3 kWh"
+      },
+      {
+        "id": "compute",
+        "label": "AI 算力",
+        "label_en": "AI Compute",
+        "value": "275 TOPS"
+      },
+      {
+        "id": "comms",
+        "label": "通讯",
+        "label_en": "Connectivity",
+        "value": "5G · WiFi · LoRa"
+      },
+      {
+        "id": "fab",
+        "label": "制造中心",
+        "label_en": "Fab Center",
+        "value": "3D打印 · CNC",
+        "value_en": "3D Printing · CNC"
+      }
+    ]
+  }
+]

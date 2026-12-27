@@ -71,24 +71,27 @@ sees the EZVIZ credentials.
 
 ## Films (「路上的影像」)
 
-Past Bilibili videos are hand-curated in `src/data/live-videos.json` (newest
-first): `bvid`, `url`, `cover`, `date`, `duration` (seconds), plus
-`eyebrow`/`title`/`description` with `_en` mirrors resolved by `localize()` in
-the page frontmatter. Covers are committed WebP files under
-`public/live/videos/<bvid>.webp` (960×540, downloaded from the Bilibili API
-cover and converted — they are source assets, not generated derivatives), so
-the page never hotlinks `i*.hdslb.com`. Clicking a card opens a `createPortal`
-modal with the Bilibili iframe player (`player.bilibili.com/player.html`,
-`autoplay=0&danmaku=0`), Esc/backdrop close, body scroll lock, and a permanent
-「在 B 站观看」 external link for networks where the embed fails. The cards sit
-in one horizontal snap rail (three per view on desktop, one-and-a-peek on
-mobile) driven by native scroll plus prev/next buttons in the heading row, so
-the block keeps a fixed height however many films accumulate.
+Past Bilibili videos are synced from Feishu Base「基地车路上视频」into
+`src/data/live-videos.json` by `scripts/sync-live-videos.mjs` (ordered by
+manual sort weight desc, then publish date desc): `bvid`, `url`, `cover`,
+`date`, `duration` (seconds), plus `eyebrow`/`title`/`description` with `_en`
+mirrors resolved by `localize()` in the page frontmatter. Covers are committed
+WebP files under `public/live/videos/<bvid>.webp` (960×540, converted from the
+Feishu attachment cover; they are source assets, not generated derivatives),
+so the page never hotlinks `i*.hdslb.com` and CI never depends on the Bilibili
+API (which returns 412 from GitHub Actions egress). Clicking a card opens a
+`createPortal` modal with the Bilibili iframe player
+(`player.bilibili.com/player.html`, `autoplay=0&danmaku=0`), Esc/backdrop
+close, body scroll lock, and a permanent 「在 B 站观看」 external link for
+networks where the embed fails. The cards sit in one horizontal snap rail
+(three per view on desktop, one-and-a-peek on mobile) driven by native scroll
+plus prev/next buttons in the heading row, so the block keeps a fixed height
+however many films accumulate.
 
-To add a film: resolve the `b23.tv` short link to its `BV` id, read title /
-cover / duration / pubdate from
-`https://api.bilibili.com/x/web-interface/view?bvid=<BV>`, save the cover as
-960px WebP into `public/live/videos/`, and prepend the entry to the JSON.
+To add a film: add a row in Feishu Base「基地车路上视频」with the Bilibili link,
+cover attachment, and publish date, then let `.github/workflows/sync-live-videos.yml`
+(or `scripts/sync-live-videos.mjs`) regenerate `src/data/live-videos.json` and
+`public/live/videos/<bvid>.webp`. Do not hand-edit the generated JSON.
 
 Design spec: `docs/superpowers/specs/2026-08-04-live-redesign-design.md`.
 

@@ -614,6 +614,12 @@
   animation: mlc-latest-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
   pointer-events: none;
 }
+.mlc-marker--finale .mlc-dot::after {
+  animation: none;
+  inset: -4px;
+  border: 1.5px solid var(--brand-dark);
+  opacity: 0.75;
+}
 @keyframes mlc-latest-ping {
   0% {
     transform: scale(1);
@@ -626,8 +632,9 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  /* 动画实际挂在 .mlc-dot 的伪元素上(见 :562),之前误写成 marker 自身。 */
-  .mlc-marker--latest .mlc-dot::after {
+  /* 动画实际挂在 .mlc-dot 的伪元素上(见 :562),之前误写成 marker 自身。
+     收官静态双环无动画，保持可见。 */
+  .mlc-marker--latest:not(.mlc-marker--finale) .mlc-dot::after {
     animation: none;
     opacity: 0;
   }

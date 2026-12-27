@@ -102,8 +102,17 @@ export default function LiveContent({
 
   return (
     <section className="bg-surface">
-      <div className="page-rail py-16">
-        <h1>{t['hero.title']}</h1>
+      <div className="page-rail pt-28 md:pt-32 pb-16">
+        <p
+          className={`text-xs font-semibold text-neutral-500 mb-3 ${
+            locale === 'zh' ? 'tracking-[0.12em]' : 'tracking-[0.22em] uppercase'
+          }`}
+        >
+          {t['hero.subtitle']}
+        </p>
+        <h1 className="text-4xl md:text-5xl font-bold tracking-tight text-neutral-900">
+          {t['hero.title']}
+        </h1>
         <p className="mt-4 max-w-2xl text-neutral-700">{t['hero.body']}</p>
 
         {/* 深色「监视器」容器：相机画面在深色包围里读作"车的眼睛" */}

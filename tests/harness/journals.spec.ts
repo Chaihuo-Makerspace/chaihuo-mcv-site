@@ -146,26 +146,6 @@ test.describe('journals download entry', () => {
       dict: 'journals',
       expected: [{ labelKey: 'hero.download', hintKey: 'hero.downloadHint' }],
     },
-    {
-      name: 'home-zh',
-      path: '/',
-      locale: 'zh',
-      dict: 'home',
-      expected: [
-        { labelKey: 'status.downloadDiary' },
-        { labelKey: 'cta.download', hintKey: 'cta.downloadHint' },
-      ],
-    },
-    {
-      name: 'home-en',
-      path: '/en/',
-      locale: 'en',
-      dict: 'home',
-      expected: [
-        { labelKey: 'status.downloadDiary' },
-        { labelKey: 'cta.download', hintKey: 'cta.downloadHint' },
-      ],
-    },
   ];
 
   for (const entry of entries) {
@@ -225,6 +205,18 @@ test.describe('journals download entry', () => {
 
       await expectNoHorizontalOverflow(page, `${entry.name} download entry`);
       expect(requested, `${entry.name} must not request files.seeedstudio.com`).toEqual([]);
+    });
+  }
+
+  for (const homePath of ['/', '/en/']) {
+    test(`${homePath} hides redundant download buttons`, async ({ page }) => {
+      await installHarnessGuards(page);
+      const requested = await blockDownloadHost(page);
+
+      await page.goto(homePath, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('[data-testid="journal-download"]')).toHaveCount(0);
+      await expectNoHorizontalOverflow(page, `${homePath} home without redundant downloads`);
+      expect(requested, `${homePath} must not request files.seeedstudio.com`).toEqual([]);
     });
   }
 });

@@ -53,10 +53,10 @@ export type Stop = {
 const READ_FIELD_LOG_EN = 'Read field log'; // mirrors t['route.action.readFieldLog'] (i18n/route.ts)
 
 // Placeholder sentinel for stops whose field notes haven't been written yet
-// ("待补充" / "To be updated"). The parser stays strict about structure; here
+// ("待补充" / "整理中" / "To be updated"). The parser stays strict about structure; here
 // at assembly time we scrub placeholder content so the UI can simply hide
-// empty sections instead of showing "待补充" to readers.
-const PLACEHOLDER_RE = /待补充|to be updated/i;
+// empty sections instead of showing placeholder notes to readers.
+const PLACEHOLDER_RE = /待补充|整理中|to be updated/i;
 const scrub = (s: string) => (PLACEHOLDER_RE.test(s) ? '' : s);
 // 自动生成的套话句——不含任何现场信息,整句剔除。
 const FILLER_RE =
@@ -76,12 +76,20 @@ function pickRole(fm: { role?: string; role_en?: string }, requested: Locale): s
   return requested === 'en' && fm.role_en ? fm.role_en : fm.role;
 }
 
-export async function loadLocalizedStops(requestedLocale: Locale): Promise<Stop[]> {
-  const stopEntries = await getCollection('stops');
+export async function loadLocalizedStops(
+  requestedLocale: Locale,
+  expeditionId?: string,
+): Promise<Stop[]> {
+  const allStopEntries = await getCollection('stops');
+  const stopEntries = expeditionId
+    ? allStopEntries.filter(
+        (entry) => (entry.data.expedition ?? 'prometheus-2026') === expeditionId,
+      )
+    : allStopEntries;
   const peopleEntries = await getCollection('people-met');
 
   // Raw bodies for *.en.md siblings (excluded from collections) via import.meta.glob.
-  const enStopBodies = import.meta.glob('/src/content/stops/*.en.md', {
+  const enStopBodies = import.meta.glob('/src/content/stops/**/*.en.md', {
     query: '?raw',
     import: 'default',
     eager: true,
@@ -122,8 +130,11 @@ export async function loadLocalizedStops(requestedLocale: Locale): Promise<Stop[
     let bodyLocale: Locale = 'zh';
     let bodyMarkdown = entry.body ?? '';
     if (requestedLocale === 'en') {
-      const enPath = `/src/content/stops/${String(fm.order).padStart(2, '0')}-${fm.id}.en.md`;
-      const enRaw = enStopBodies[enPath];
+      const flatEnPath = `/src/content/stops/${String(fm.order).padStart(2, '0')}-${fm.id}.en.md`;
+      const siblingEnPath = entry.filePath
+        ? `/${entry.filePath.replace(/^\.\//, '').replace(/\.md$/, '.en.md')}`
+        : flatEnPath;
+      const enRaw = enStopBodies[siblingEnPath] ?? enStopBodies[flatEnPath];
       if (enRaw) {
         bodyLocale = 'en';
         bodyMarkdown = stripFrontmatter(enRaw);

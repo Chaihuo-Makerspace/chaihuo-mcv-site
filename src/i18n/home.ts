@@ -16,6 +16,8 @@ const home: Record<Locale, Record<string, string>> = {
     'hero.comingSoon': '敬请期待',
     'hero.joinAction': '加入行动',
     'hero.aboutAction': '了解我们',
+    'hero.routeAction': '探索完整路线',
+    'hero.journalsAction': '阅读沿途车长日记',
     'carousel.prevAria': '上一张',
     'carousel.nextAria': '下一张',
     'hero.pause': '暂停轮播',
@@ -28,6 +30,7 @@ const home: Record<Locale, Record<string, string>> = {
     'status.finaleStats':
       '{days} 天 · {km} 公里 · {count} 城 · {provinces} 省 · {workshops} 场工作坊',
     'status.downloadDiary': '下载完整车长日记',
+    'status.viewArchive': '查看首航归档',
 
     'route.title1': '连接技术的',
     'route.title2': '每一个经纬度',
@@ -89,10 +92,12 @@ const home: Record<Locale, Record<string, string>> = {
     'lab.aiTitle': 'AI 边缘算力',
     'lab.aiDesc': '车上装了边缘服务器，没网也能跑 AI 模型。照片和传感器数据就地处理，不用等云端。',
     'lab.fabTitle': '数字加工中心',
-    'lab.fabDesc': '3D 打印机、桌面 CNC 雕刻机、CNC，从想法到能摸到的东西，几小时而不是几周。',
+    'lab.fabDesc':
+      '3D 打印机、造物时代 Z1 桌面 CNC 雕刻机与电子工作台，从想法到能摸到的实物，只需几小时。',
     'lab.spaceTitle': '开放实验空间',
     'lab.spaceDesc':
       '车里有工作台，能坐下几个人。开到哪就请当地人上车看看、试试、聊聊，他们比我们更懂什么技术有用。',
+    'lab.cta': '解构整车硬件与开源方案',
 
     'videos.title': '路上的故事',
     'videos.subtitle': '走过的地方、遇见的人，被剪成了片子',
@@ -105,6 +110,7 @@ const home: Record<Locale, Record<string, string>> = {
     'videos.slow': '加载有点慢，可点下方「在 B 站观看」',
 
     'cta.label': '旅途日记',
+    'press.eyebrow': '外部报道',
     'press.label': '媒体报道',
     'press.cat.gov': '政府报道',
     'press.cat.media': '媒体报道',
@@ -128,6 +134,8 @@ const home: Record<Locale, Record<string, string>> = {
     'hero.comingSoon': 'Coming soon',
     'hero.joinAction': 'Get Involved',
     'hero.aboutAction': 'About Us',
+    'hero.routeAction': 'Explore Full Route',
+    'hero.journalsAction': "Read Captain's Road Journals",
     'carousel.prevAria': 'Previous slide',
     'carousel.nextAria': 'Next slide',
     'hero.pause': 'Pause slideshow',
@@ -140,6 +148,7 @@ const home: Record<Locale, Record<string, string>> = {
     'status.finaleStats':
       '{days} days · {km} km · {count} cities · {provinces} provinces · {workshops} workshops',
     'status.downloadDiary': "Download full captain's diary",
+    'status.viewArchive': 'View archive',
 
     'route.title1': 'Connecting technology',
     'route.title2': 'to every coordinate',
@@ -206,10 +215,11 @@ const home: Record<Locale, Record<string, string>> = {
       'The van carries edge servers that run AI models without an internet connection. Photos and sensor data are processed on the spot.',
     'lab.fabTitle': 'Digital Fabrication Center',
     'lab.fabDesc':
-      '3D printers, a desktop CNC engraver, a CNC machine. From an idea to something you can hold in hours, not weeks.',
+      '3D printers, a Makera Z1 desktop CNC engraver, and an electronics bench. From an idea to something you can hold in hours.',
     'lab.spaceTitle': 'Open Lab Space',
     'lab.spaceDesc':
       'A workbench that seats a few people. We pull into a village, invite people aboard to look, try, and talk. They know better what technology is actually useful.',
+    'lab.cta': 'Explore Vehicle Hardware & Open Source',
 
     'videos.title': 'Stories from the Road',
     'videos.subtitle': 'The places we drove through and the people we met, cut into short films',
@@ -222,6 +232,7 @@ const home: Record<Locale, Record<string, string>> = {
     'videos.slow': 'Taking a while — try “Watch on Bilibili” below',
 
     'cta.label': 'Journals',
+    'press.eyebrow': 'In the Press',
     'press.label': 'Media Coverage',
     'press.cat.gov': 'Government',
     'press.cat.media': 'Media',

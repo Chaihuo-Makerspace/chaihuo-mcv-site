@@ -204,9 +204,7 @@ A journal card's `date` comes from the title first
 unpadded `2026.8.17`). When the title carries no date, the sync falls back to
 the doc's Yuque `first_published_at` (more stable than `published_at`, which
 refreshes on republish), converted to the Beijing calendar date
-(`dateOnlyInShanghai()`). Cards without any date are dropped by
-`src/lib/journals.ts` and never reach `/journals` — which is why unpadded
-titles previously made journals silently disappear.
+(`dateOnlyInShanghai()`). Cards without any date are dropped by `src/lib/journals.ts` and never reach `/route` (previously unpadded titles also caused entries to be skipped silently).
 
 Geocode results are cached in `src/data/geocode-cache.json` (committed by the
 sync workflow — the script materializes the file even when the cache is empty,
