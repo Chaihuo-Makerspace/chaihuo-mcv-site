@@ -37,7 +37,7 @@ const expeditions: Record<Locale, Record<string, string>> = {
     'vessel.eyebrow': '载具档案',
     'vessel.specsTitle': '载具参数与装备清单',
     'vessel.equipmentTitle': '车载装备清单',
-    'vessel.equipmentSubtitle': '三大系统、{count} 项核心装备',
+    'vessel.equipmentSubtitle': '两大系统、{count} 项核心装备',
 
     'meta.titleSuffix': '航程档案',
     'meta.description':
@@ -79,7 +79,7 @@ const expeditions: Record<Locale, Record<string, string>> = {
     'vessel.eyebrow': 'Vessel profile',
     'vessel.specsTitle': 'Core specs & equipment manifest',
     'vessel.equipmentTitle': 'Onboard equipment manifest',
-    'vessel.equipmentSubtitle': 'Three systems, {count} core units',
+    'vessel.equipmentSubtitle': 'Two systems, {count} core units',
 
     'meta.titleSuffix': 'Expedition Archive',
     'meta.description':

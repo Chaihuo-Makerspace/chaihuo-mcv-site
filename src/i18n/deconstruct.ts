@@ -28,7 +28,7 @@ const deconstruct: Record<Locale, Record<string, string>> = {
 
     'equipment.eyebrow': '整车配置清单',
     'equipment.title': '车载装备清单',
-    'equipment.subtitle': '三大系统、十二项核心装备，覆盖边缘计算、数字加工与离网能源',
+    'equipment.subtitle': '两大系统、八项核心装备，覆盖车载边缘计算与数字加工',
 
     'companion.eyebrow': '具身智能伙伴',
 
@@ -91,7 +91,7 @@ const deconstruct: Record<Locale, Record<string, string>> = {
     'equipment.eyebrow': 'Hardware Manifest',
     'equipment.title': 'Onboard Equipment Manifest',
     'equipment.subtitle':
-      'Three systems and twelve core units spanning edge compute, digital fabrication, and off-grid power',
+      'Two systems and eight core units across onboard edge computing and digital fabrication',
 
     'companion.eyebrow': 'Embodied AI Companion',
 

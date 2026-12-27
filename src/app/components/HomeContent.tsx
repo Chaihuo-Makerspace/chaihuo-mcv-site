@@ -117,7 +117,12 @@ type HomeStop = ProjectableStop & {
   event?: { summary: string; link?: string };
 };
 
-const labCards = [
+const labCards: ReadonlyArray<{
+  equipmentId?: string;
+  titleKey: string;
+  descKey: string;
+  image: string;
+}> = [
   {
     equipmentId: 'ai-compute',
     titleKey: 'lab.aiTitle',
@@ -131,12 +136,11 @@ const labCards = [
     image: '/deconstruct/notes/3d-scan.png',
   },
   {
-    equipmentId: 'power-life',
     titleKey: 'lab.spaceTitle',
     descKey: 'lab.spaceDesc',
     image: '/heroes/karst-guangxi.webp',
   },
-] as const;
+];
 
 export default function HomeContent({
   cities,
@@ -891,11 +895,11 @@ export default function HomeContent({
               viewport={defaultViewport}
             >
               {labCards.map((card) => {
-                const category = equipmentById.get(card.equipmentId);
+                const category = card.equipmentId ? equipmentById.get(card.equipmentId) : undefined;
                 const specs = category?.items ?? [];
                 return (
                   <motion.div
-                    key={card.equipmentId}
+                    key={card.titleKey}
                     className="flex flex-col bg-surface-card rounded-xl overflow-hidden shadow-sm border border-neutral-300 hover:shadow-md transition-shadow duration-200"
                     variants={fadeUp}
                     whileHover={{ y: -4 }}

@@ -1,6 +1,5 @@
 import {
   ArrowRight,
-  BatteryCharging,
   Bot,
   BrainCircuit,
   Camera,
@@ -153,7 +152,6 @@ interface Props {
 // ─── Icon map ───
 
 const ICON_MAP: Record<string, LucideIcon> = {
-  BatteryCharging,
   Cpu,
   Bot,
   Camera,
@@ -527,7 +525,13 @@ export default function DeconstructContent({
                   subtitle={t['equipment.subtitle']}
                   locale={locale}
                 />
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+                <div
+                  className={`grid grid-cols-1 ${
+                    equipment.length === 2
+                      ? 'md:grid-cols-2 gap-10 lg:gap-16 max-w-4xl mx-auto'
+                      : 'md:grid-cols-3 gap-10'
+                  }`}
+                >
                   {equipment.map((category) => {
                     const CategoryIcon = ICON_MAP[category.icon] ?? Cpu;
                     return (

@@ -1,13 +1,4 @@
-import {
-  ArrowRight,
-  BatteryCharging,
-  BookOpen,
-  Cpu,
-  Factory,
-  type LucideIcon,
-  MapPin,
-  Wrench,
-} from 'lucide-react';
+import { ArrowRight, BookOpen, Cpu, Factory, type LucideIcon, MapPin, Wrench } from 'lucide-react';
 import { MotionConfig } from 'motion/react';
 import { MAP_BG } from '@/features/route-map/map-style';
 import RoutePreview from '@/features/route-map/RoutePreview';
@@ -84,7 +75,6 @@ interface ExpeditionArchiveContentProps {
 }
 
 const EQUIPMENT_ICON_MAP: Record<string, LucideIcon> = {
-  BatteryCharging,
   Cpu,
   Factory,
 };
@@ -405,7 +395,11 @@ export default function ExpeditionArchiveContent({
                 </div>
                 <div
                   data-testid="expedition-equipment-manifest"
-                  className="grid grid-cols-1 md:grid-cols-3 gap-10"
+                  className={`grid grid-cols-1 ${
+                    equipment.length === 2
+                      ? 'md:grid-cols-2 gap-10 lg:gap-16'
+                      : 'md:grid-cols-3 gap-10'
+                  }`}
                 >
                   {equipment.map((category) => {
                     const CategoryIcon = EQUIPMENT_ICON_MAP[category.icon] ?? Cpu;

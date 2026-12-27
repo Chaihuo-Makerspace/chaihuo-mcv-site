@@ -62,37 +62,5 @@
         "spec_en": "Oscilloscope · Soldering · Multimeter"
       }
     ]
-  },
-  {
-    "id": "power-life",
-    "icon": "BatteryCharging",
-    "title": "能源与生活",
-    "title_en": "Power & Living",
-    "items": [
-      {
-        "name": "太阳能板",
-        "name_en": "Solar Panels",
-        "spec": "2×800W 可折叠 · JA Solar",
-        "spec_en": "2×800W Foldable · JA Solar"
-      },
-      {
-        "name": "储能电池",
-        "name_en": "Battery Bank",
-        "spec": "LiFePO₄ 2000Ah · 磷酸铁锂",
-        "spec_en": "LiFePO₄ 2000Ah"
-      },
-      {
-        "name": "逆变器",
-        "name_en": "Inverter",
-        "spec": "5kW 纯正弦波 · 离网/并网",
-        "spec_en": "5kW Pure Sine · Off/On-grid"
-      },
-      {
-        "name": "净水系统",
-        "name_en": "Water Purifier",
-        "spec": "RO反渗透 · 200L水箱",
-        "spec_en": "RO Filtration · 200L Tank"
-      }
-    ]
   }
 ]
