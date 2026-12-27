@@ -21,9 +21,7 @@
 - 真实到达事件使用 ISO 日期；它参与时间轴计算。无法确认的信息保持未到达或省略，不用诗意标题补事实。
 - 不在 stop frontmatter 写 `themes`。日记场景分类由 journal 数据维护。
 
-## journals/、notes/、people/
+## notes/、people/
 
-- 手写 journal 的 `city` 必须引用现有 stop id；`people` 和 `equipment` 使用稳定 id。
-- `status` 是明确编辑状态，不从正文长度推断。
-- 语雀同步日记不在本目录维护；其生成物和 override 规则见 `src/data/AGENTS.md`。
+- 旅途日记全部在语雀维护，生成物和 override 规则见 `src/data/AGENTS.md`；仓库内不再维护手写 `journals/` 集合。
 - people/met 的中英文正文由 stop loader 组装；修改字段时同步 `people-schema.ts`。

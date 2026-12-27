@@ -20,54 +20,6 @@ function readJson(relativePath) {
   return JSON.parse(fs.readFileSync(path.join(root, relativePath), 'utf8'));
 }
 
-function stripQuotes(value) {
-  const trimmed = value.trim();
-  if (
-    (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
-    (trimmed.startsWith("'") && trimmed.endsWith("'"))
-  ) {
-    return trimmed.slice(1, -1);
-  }
-  return trimmed;
-}
-
-function parseFrontmatter(filePath) {
-  const source = fs.readFileSync(filePath, 'utf8');
-  const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/);
-  check(Boolean(match), `${filePath}: missing frontmatter block`);
-  if (!match) return { data: {}, body: '' };
-
-  const data = {};
-  let currentArrayKey = null;
-  for (const rawLine of match[1].split('\n')) {
-    const line = rawLine.trimEnd();
-    if (!line.trim() || line.trimStart().startsWith('#')) continue;
-
-    const arrayItem = line.match(/^\s*-\s*(.*)$/);
-    if (arrayItem && currentArrayKey) {
-      data[currentArrayKey].push(stripQuotes(arrayItem[1]));
-      continue;
-    }
-
-    const keyValue = line.match(/^([A-Za-z0-9_-]+):\s*(.*)$/);
-    if (!keyValue) continue;
-
-    const [, key, rawValue] = keyValue;
-    if (rawValue === '') {
-      data[key] = [];
-      currentArrayKey = key;
-    } else if (rawValue === '[]') {
-      data[key] = [];
-      currentArrayKey = null;
-    } else {
-      data[key] = stripQuotes(rawValue);
-      currentArrayKey = null;
-    }
-  }
-
-  return { data, body: match[2] };
-}
-
 function loadTsModule(relativePath) {
   const filePath = path.join(root, relativePath);
   const source = fs.readFileSync(filePath, 'utf8');
@@ -293,7 +245,7 @@ function validateStructuredData(expeditionIds) {
   const stopFileById = new Map(stopFiles.map((s) => [s.data.id, s.file]));
 
   const teamIds = hasUniqueIds(team, 'team.json');
-  const equipmentIds = hasUniqueIds(equipment, 'equipment.json');
+  hasUniqueIds(equipment, 'equipment.json');
   hasUniqueIds(heroes, 'heroes.json');
   hasUniqueIds(faq, 'faq.json');
   hasUniqueIds(partners, 'partners.json');
@@ -510,7 +462,7 @@ function validateStructuredData(expeditionIds) {
     }
   }
 
-  return { routeCityIds, teamIds, equipmentIds };
+  return { routeCityIds };
 }
 
 function validateLiveVideos() {
@@ -553,48 +505,6 @@ function validateLiveVideos() {
     }
 
     // 顺序由飞书多维表格的「排序」字段决定（sync-live-videos.mjs 生成），不再校验日期倒序
-  }
-}
-
-function validateJournals({ routeCityIds, teamIds, equipmentIds }) {
-  const journalFiles = walkFiles(path.join(root, 'src/content/journals'), (file) =>
-    file.endsWith('.md'),
-  );
-
-  for (const file of journalFiles) {
-    const rel = path.relative(root, file);
-    const { data, body } = parseFrontmatter(file);
-    check(isDateString(data.date), `${rel}: invalid date`);
-    check(
-      ['published', 'placeholder', 'draft'].includes(data.status),
-      `${rel}: invalid status "${data.status}"`,
-    );
-    check(routeCityIds.has(data.city), `${rel}: unknown city "${data.city}"`);
-    check(Boolean(data.title_en), `${rel}: missing title_en`);
-    check(Boolean(data.excerpt_en), `${rel}: missing excerpt_en`);
-
-    for (const personId of data.people ?? []) {
-      check(teamIds.has(personId), `${rel}: unknown person id "${personId}"`);
-    }
-    for (const equipmentId of data.equipment ?? []) {
-      check(equipmentIds.has(equipmentId), `${rel}: unknown equipment id "${equipmentId}"`);
-    }
-
-    if ((data.activities ?? []).length > 0) {
-      check(
-        Array.isArray(data.activities_en) && data.activities_en.length === data.activities.length,
-        `${rel}: activities_en must match activities length`,
-      );
-    }
-    if (data.coverImage) {
-      check(publicAssetExists(data.coverImage), `${rel}: missing coverImage ${data.coverImage}`);
-    }
-    if (data.yuqueUrl) {
-      check(isHttpUrl(data.yuqueUrl), `${rel}: yuqueUrl is not a URL`);
-    }
-    if (data.status === 'published') {
-      check(body.trim().length > 40, `${rel}: published journal body is too short`);
-    }
   }
 }
 
@@ -683,7 +593,6 @@ validateRouteMirrors();
 validateLiveVideos();
 const fleet = validateFleetRegistry();
 const structured = validateStructuredData(fleet.expeditionIds);
-validateJournals(structured);
 validateJournalCityOverrides(structured.routeCityIds);
 validateJournalCategories();
 
