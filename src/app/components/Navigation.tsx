@@ -71,8 +71,8 @@ export default function Navigation({ pathname, locale = 'zh' }: NavigationProps)
   const dict = ui[currentLocale];
   const NAV_LINKS = [
     { to: localePath('/', currentLocale), label: dict['nav.home'], match: '/' },
-    { to: localePath('/journals', currentLocale), label: dict['nav.journals'], match: '/journals' },
     { to: localePath('/route', currentLocale), label: dict['nav.route'], match: '/route' },
+    { to: localePath('/journals', currentLocale), label: dict['nav.journals'], match: '/journals' },
     // TEMP-LIVE-NAV-GATE: 门控期(2026-08-08 ~ 08-10)内不渲染「实时视角」入口
     ...(liveNavHidden
       ? []

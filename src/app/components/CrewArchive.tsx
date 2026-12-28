@@ -14,7 +14,7 @@ interface CrewArchiveProps {
 
 const EASE = [0.4, 0, 0.2, 1] as const;
 const FOCUS_RING =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2';
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-1 focus-visible:ring-offset-white';
 
 function Initial({ name, className }: { name: string; className: string }) {
   return (
@@ -52,7 +52,7 @@ export default function CrewArchive({
         <p className="text-sm text-neutral-500">{t['timeline.archive.hint']}</p>
       </div>
 
-      {/* 按上车先后排列；默认黑白，安静地待着 */}
+      {/* 按上车先后排列；原色展示，悬停/选中用边框区分 */}
       <ul
         aria-label={t['timeline.archive.wallAria']}
         className="grid grid-cols-9 gap-1 md:grid-cols-[repeat(14,minmax(0,1fr))] xl:grid-cols-[repeat(27,minmax(0,1fr))]"
@@ -68,8 +68,10 @@ export default function CrewArchive({
                 aria-pressed={active}
                 title={p.name}
                 onClick={() => onSelect(active ? null : p.id)}
-                className={`group block aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-sm transition-colors duration-200 ${FOCUS_RING} ${
-                  active ? 'ring-2 ring-brand-dark' : ''
+                className={`relative block aspect-[4/5] w-full cursor-pointer overflow-hidden rounded-sm transition-[box-shadow,color] duration-200 ${FOCUS_RING} ${
+                  active
+                    ? 'z-10 ring-2 ring-brand-dark ring-offset-1 ring-offset-white'
+                    : 'hover:z-10 hover:ring-2 hover:ring-neutral-400 focus-visible:z-10'
                 }`}
               >
                 {p.face ? (
@@ -79,11 +81,7 @@ export default function CrewArchive({
                     width={160}
                     height={200}
                     loading="lazy"
-                    className={`h-full w-full object-cover transition-[filter,opacity] duration-200 ${
-                      active
-                        ? ''
-                        : 'opacity-80 grayscale group-hover:opacity-100 group-hover:grayscale-0 group-focus-visible:opacity-100 group-focus-visible:grayscale-0'
-                    }`}
+                    className="h-full w-full object-cover"
                   />
                 ) : (
                   <Initial name={p.name} className="text-xs" />
